@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAP Enterprise - Portal do Candidato</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <!-- PDF Libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .status-timeline::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <main class="md:pl-64 px-4 pb-20 md:pb-8 min-h-screen">
+        <div class="max-w-7xl mx-auto py-8">
+            
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tighter" id="welcomeUser">Bem-vindo</h1>
+                    <p class="text-slate-500 text-sm">Acompanhe seu desempenho e histórico de classificação.</p>
+                </div>
+                <button id="btnDownloadPDF" class="bg-black text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:bg-slate-800 active:scale-95 transition-all">
+                    <span class="material-symbols-outlined">download</span> Download Extrato PDF
+                </button>
+            </div>
+
+            <!-- Dashboard de Desempenho (Grid atualizada para 4 colunas em telas grandes) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- Card Média -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Média Final</p>
+                    <div class="relative w-32 h-32 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-100" />
+                            <circle id="circle-progress" cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="364.4" stroke-dashoffset="364" class="text-indigo-600 transition-all duration-1000" />
+                        </svg>
+                        <span class="absolute text-3xl font-black text-slate-900" id="media-value">---</span>
+                    </div>
+                </div>
+                
+                <!-- Card Ranking -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Posição no Ranking</p>
+                    <h3 class="text-6xl font-black text-slate-900 tracking-tighter" id="ranking-pos">---</h3>
+                    <p class="text-xs text-indigo-600 font-bold mt-4 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">trending_up</span> Atualizado em Tempo Real
+                    </p>
+                </div>
+
+                <!-- Card Status -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Situação do Candidato</p>
+                    <div id="status-box" class="inline-flex px-4 py-2 bg-slate-100 text-slate-500 rounded-xl font-black text-xs uppercase tracking-tighter">
+                        Pendente
+                    </div>
+                    <p class="text-xs text-slate-500 mt-6 leading-relaxed" id="status-desc">
+                        Aguardando a realização da prova técnica.
+                    </p>
+                </div>
+
+                <!-- NOVO: Card de Alocação (Vaga) - Fica oculto até haver vinculação -->
+                <div id="card-vaga" class="bg-white p-8 rounded-3xl border border-indigo-200 shadow-sm hidden animate-in fade-in duration-700">
+                    <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">Unidade de Colocação</p>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="material-symbols-outlined text-slate-400">location_on</span>
+                        <h3 class="text-xl font-black text-slate-900 tracking-tighter uppercase" id="vaga-local">---</h3>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <p class="text-[9px] font-black text-slate-400 uppercase mb-1">Código do Posto</p>
+                        <p class="text-sm font-mono font-bold text-slate-700" id="vaga-codigo">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- ESPELHO DA PROVA -->
+                <div class="col-span-12 lg:col-span-8">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center font-black">
+                            <h3 class="text-[10px] uppercase tracking-widest text-slate-400">Espelho Dinâmico da Prova</h3>
+                            <span class="text-[9px] text-indigo-600 uppercase" id="exam-date">Sincronizado</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="text-[9px] font-black text-slate-400 uppercase bg-slate-50/50">
+                                    <tr>
+                                        <th class="px-6 py-4">Questão Analisada</th>
+                                        <th class="px-6 py-4 text-center">Sua Resp.</th>
+                                        <th class="px-6 py-4 text-center">Gabarito</th>
+                                        <th class="px-6 py-4 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-[11px]" id="examMirrorBody">
+                                    <tr><td colspan="4" class="p-10 text-center text-slate-400 italic">O espelho estará disponível após a conclusão do exame.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECURSOS -->
+                <div class="col-span-12 lg:col-span-4 space-y-6">
+                    <div class="bg-[#0F172A] text-white rounded-3xl p-8 shadow-2xl border border-slate-800">
+                        <h3 class="text-lg font-black mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-400">rate_review</span>
+                            Solicitar Revisão
+                        </h3>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold leading-relaxed mb-6">
+                            Discorda de alguma correção? Abra um recurso automático (Item 13).
+                        </p>
+                        <form id="recursoForm" class="space-y-4">
+                            <select id="recursoQst" required class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-xs outline-none focus:border-emerald-400 text-white font-bold">
+                                <option value="">Selecione a Questão...</option>
+                            </select>
+                            <textarea id="recursoTxt" required class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-xs outline-none focus:border-emerald-400 resize-none h-32" placeholder="Fundamente seu pedido baseado no gabarito oficial..."></textarea>
+                            <button type="submit" class="w-full bg-emerald-500 text-slate-900 font-black py-4 rounded-xl hover:bg-emerald-400 transition-all uppercase text-[10px] tracking-widest active:scale-95">
+                                Submeter Recurso
+                            </button>
+                        </form>
+
+                        <!-- LISTA DE MEUS RECURSOS (ESTADO) -->
+                        <div class="mt-8 border-t border-slate-800 pt-6">
+                            <h4 class="text-[10px] font-black uppercase text-indigo-400 mb-4 tracking-widest">Estado das Reclamações</h4>
+                            <div id="recursos-status-container" class="space-y-3">
+                                <p class="text-[9px] text-slate-500 italic uppercase">Nenhum recurso submetido.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script type="module">
+    import { components } from './js/components.js';
+    import { db, auth } from './js/firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { doc, getDoc, collection, getDocs, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getRankingPosition, saveAudit, submitRecurso } from './js/database.js';
+    import { generatePDF } from './js/pdf-generator.js';
+
+    let currentCandidateName = "";
+    const urlParams = new URLSearchParams(window.location.search);
+    let candidateId = urlParams.get('id');
+
+    // 1. MONITOR DE ESTADO DE LOGIN
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            if (!candidateId) {
+                candidateId = user.uid;
+            }
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", candidateId));
+                const userRole = userSnap.exists() ? userSnap.data().role : 'candidate';
+                const userName = userSnap.exists() ? userSnap.data().name : (user.displayName || user.email.split('@')[0]);
+
+                components.init('portal', userName, userRole);
+                
+                initPortalData();
+                carregarMeusRecursos();
+            } catch (e) {
+                console.error("Erro ao carregar sessão:", e);
+            }
+        } else {
+            if (!candidateId) {
+                alert("Sessão expirada. Por favor, faça login.");
+                window.location.href = 'login.html';
+            } else {
+                initPortalData();
+                carregarMeusRecursos();
+            }
+        }
+    });
+
+    async function initPortalData() {
+        try {
+            const cSnap = await getDoc(doc(db, "candidates", candidateId));
+            if (!cSnap.exists()) {
+                alert("Candidato não encontrado.");
+                return;
+            }
+            const data = cSnap.data();
+            
+            currentCandidateName = data.nome;
+
+            document.getElementById('welcomeUser').innerText = `Bem-vindo, ${data.nome.split(' ')[0]}`;
+            
+            const notaFinal = Number(data.mediaFinal) || 0;
+            const mediaTxt = document.getElementById('media-value');
+            
+            if (notaFinal >= 0) {
+                mediaTxt.innerText = notaFinal > 0 ? notaFinal.toFixed(1) : "---";
+                const offset = 364.4 - (notaFinal / 20 * 364.4);
+                document.getElementById('circle-progress').style.strokeDashoffset = offset;
+            }
+
+            if (notaFinal > 0) {
+                const pos = await getRankingPosition(notaFinal);
+                document.getElementById('ranking-pos').innerText = `${pos}º`;
+            } else {
+                document.getElementById('ranking-pos').innerText = "---";
+            }
+
+            const sBox = document.getElementById('status-box');
+            const sDesc = document.getElementById('status-desc');
+
+            // --- LÓGICA DE ALOCAÇÃO (VAGA) ---
+            if (data.vacancy) {
+                const cardVaga = document.getElementById('card-vaga');
+                const localTxt = document.getElementById('vaga-local');
+                const codTxt = document.getElementById('vaga-codigo');
+
+                if (cardVaga) {
+                    cardVaga.classList.remove('hidden');
+                    localTxt.innerText = `${data.vacancy.distrito} / ${data.vacancy.provincia}`;
+                    codTxt.innerText = data.vacancy.codigo;
+                    
+                    // Se estiver alocado, atualiza o status visual
+                    if (data.status === "APURADO") {
+                        sBox.innerText = "ALOCADO / EFETIVO";
+                        sBox.className = "inline-flex px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-indigo-200";
+                    }
+                }
+            }
+
+            if (data.noteExam !== null && data.noteExam !== undefined && data.noteExam !== 0) {
+                if (data.status === "APURADO") {
+                    // Só aplica se não foi substituído pela lógica de alocação acima
+                    if (!data.vacancy) {
+                        sBox.className = "inline-flex px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-emerald-200";
+                        sBox.innerText = "Apurado / Elegível";
+                    }
+                    sDesc.innerText = "Seus dados foram validados e você está dentro da pauta de convocação.";
+                } else {
+                    sBox.className = "inline-flex px-4 py-2 bg-red-100 text-red-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-red-200";
+                    sBox.innerText = "NÃO APURADO";
+                    sDesc.innerText = "Infelizmente sua pontuação foi insuficiente para o apuramento automático.";
+                }
+            } else {
+                sBox.className = "inline-flex px-4 py-2 bg-amber-100 text-amber-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-amber-200";
+                sBox.innerText = "AGUARDANDO PROVA";
+                sDesc.innerHTML = `
+                    <p class="mb-4 text-slate-600">O seu acesso ao exame técnico está liberado.</p>
+                    <button onclick="window.location.href='exame.html?id=${candidateId}'" class="w-full bg-indigo-600 text-white font-black py-4 rounded-xl hover:bg-indigo-700 shadow-xl shadow-indigo-500/30 transition-all animate-pulse flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">rocket_launch</span>
+                        INICIAR EXAME AGORA
+                    </button>
+                `;
+            }
+
+            if (data.noteExam) {
+                const qSnap = await getDocs(collection(db, "questions"));
+                const mirrorBody = document.getElementById('examMirrorBody');
+                const selectRecurso = document.getElementById('recursoQst');
+                
+                mirrorBody.innerHTML = qSnap.docs.map((qDoc, index) => {
+                    const q = qDoc.data();
+                    if (![...selectRecurso.options].some(opt => opt.value === qDoc.id)) {
+                        selectRecurso.innerHTML += `<option value="${qDoc.id}">Questão ${index+1}</option>`;
+                    }
+                    
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <p class="font-bold text-slate-800">${q.enunciado.substring(0,60)}...</p>
+                                <p class="text-[8px] font-black text-slate-400 uppercase">Ref: ${qDoc.id.substring(0,8)}</p>
+                            </td>
+                            <td class="text-center font-black text-slate-400">---</td>
+                            <td class="text-center font-black text-indigo-600">${q.correta}</td>
+                            <td class="text-center"><span class="material-symbols-outlined text-slate-200">help</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('btnDownloadPDF').onclick = async () => {
+                const btn = document.getElementById('btnDownloadPDF');
+                const originalHTML = btn.innerHTML;
+                
+                try {
+                    btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> GERANDO...';
+                    btn.disabled = true;
+
+                    const reportData = {
+                        id: candidateId,
+                        nome: data.nome || "Candidato",
+                        categoria: data.categoria || "Docente",
+                        mediaCertificado: Number(data.mediaCertificado || 0).toFixed(2),
+                        noteExam: Number(data.noteExam || 0).toFixed(2),
+                        mediaFinal: Number(data.mediaFinal || 0).toFixed(2),
+                        status: data.status || "PENDENTE"
+                    };
+
+                    await generatePDF("Extrato Oficial de Desempenho", reportData);
+                    
+                } catch (err) {
+                    console.error("Erro ao gerar extrato:", err);
+                    alert("Erro técnico ao gerar o documento PDF.");
+                } finally {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }
+            };
+
+        } catch (error) {
+            console.error("Erro ao carregar portal:", error);
+        }
+    }
+
+    function carregarMeusRecursos() {
+        const q = query(collection(db, "recursos"), where("candidateId", "==", candidateId));
+        
+        onSnapshot(q, (snap) => {
+            const container = document.getElementById('recursos-status-container');
+            if (snap.empty) {
+                container.innerHTML = '<p class="text-[9px] text-slate-500 italic uppercase">Nenhuma reclamação registada.</p>';
+                return;
+            }
+
+            container.innerHTML = snap.docs.map(d => {
+                const r = d.data();
+                const veredito = r.veredito || "EM ANÁLISE PELA COMISSÃO";
+                const statusColor = r.veredito === 'DEFERIDO' ? 'text-emerald-400' : r.veredito === 'INDEFERIDO' ? 'text-red-400' : 'text-amber-400';
+                
+                return `
+                    <div class="p-3 bg-slate-800/40 rounded-xl border border-slate-700/50">
+                        <p class="text-[9px] font-black uppercase text-indigo-400">Ref: Questão #${r.questaoId.substring(0,8)}</p>
+                        <p class="text-[10px] font-bold ${statusColor} mt-1">${veredito}</p>
+                    </div>
+                `;
+            }).join('');
+        });
+    }
+
+    document.getElementById('recursoForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        const originalText = btn.innerText;
+        btn.innerText = "A ENVIAR...";
+        btn.disabled = true;
+        
+        const recursoData = {
+            questaoId: document.getElementById('recursoQst').value,
+            mensagem: document.getElementById('recursoTxt').value
+        };
+
+        try {
+            await submitRecurso(candidateId, currentCandidateName, recursoData);
+            alert("Recurso enviado com sucesso! O administrador foi notificado.");
+            e.target.reset();
+        } catch (err) {
+            console.error(err);
+            alert("Erro ao enviar recurso.");
+        } finally {
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAP - Gestão de Candidatos (ERP Full)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    
+    <!-- PDF Libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #1e293b; font-size: 11px; }
+        .erp-card { background: white; border: 1px solid #cbd5e1; border-radius: 2px; }
+        .erp-input { border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 2px; outline: none; width: 100%; font-size: 11px; }
+        .erp-input:focus { border-color: #64748b; background: #f8fafc; }
+        
+        /* Abas ERP */
+        .erp-tab { padding: 8px 20px; font-size: 10px; font-weight: 800; text-transform: uppercase; cursor: pointer; border: 1px solid #cbd5e1; border-bottom: none; background: #e2e8f0; color: #64748b; transition: all 0.2s; }
+        .erp-tab.active { background: white; color: #1e293b; border-top: 2px solid #334155; }
+
+        /* Tabela */
+        .grid-container { overflow-x: auto; background: white; border: 1px solid #cbd5e1; }
+        table { border-collapse: collapse; width: 100%; min-width: 1100px; }
+        th { background: #334155; color: #f8fafc; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 10px; border: 1px solid #1e293b; text-align: left; position: sticky; top: 0; z-index: 10; }
+        td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; height: 35px; vertical-align: middle; }
+        tr:hover { background: #fffde7 !important; }
+        
+        .selected-row { background-color: #f0f9ff !important; border-left: 4px solid #334155; }
+
+        .sidebar-icon { font-size: 18px !important; color: #64748b; cursor: pointer; transition: all 0.2s; }
+        .sidebar-icon:hover { color: #1e293b; transform: scale(1.1); }
+        .modal-overlay { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="pt-20">
+
+    <main class="md:pl-64 px-4 pt-4 pb-20 max-w-[1700px] mx-auto">
+        
+        <!-- CABEÇALHO DE DOCUMENTO -->
+        <div class="erp-card mb-4 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div class="space-y-1">
+                <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest">Documento Activo</label>
+                <div class="flex gap-1">
+                    <input type="text" class="erp-input w-12 bg-slate-100 font-bold" value="8" readonly>
+                    <input type="text" id="selected-candidate-display" class="erp-input font-bold bg-amber-50" value="NENHUM SELECCIONADO" readonly>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest">Série / Processo</label>
+                <input type="text" class="erp-input" value="2026 / DOC-MZ-SEC">
+            </div>
+            <div class="space-y-1">
+                <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest">Filtrar Lista</label>
+                <input type="text" id="search-bar" class="erp-input font-bold" placeholder="PESQUISAR NOME OU ID...">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleModal()" class="flex-1 bg-slate-800 text-white py-2 rounded-sm font-bold text-[10px] uppercase shadow-md hover:bg-slate-900 transition-all">NOVO REGISTO</button>
+                <button onclick="window.printFullTable()" class="px-3 bg-white border border-slate-300 text-slate-500 rounded-sm" title="Imprimir Pauta"><span class="material-symbols-outlined text-sm">print</span></button>
+            </div>
+        </div>
+
+        <!-- ABAS -->
+        <div class="flex gap-1 overflow-x-auto">
+            <button onclick="switchTab('linhas')" id="tab-btn-linhas" class="erp-tab active">01. Candidatos / Linhas</button>
+            <button onclick="switchTab('vaga')" id="tab-btn-vaga" class="erp-tab">02. Identificação de Vaga</button>
+            <button onclick="switchTab('docs')" id="tab-btn-anexos" class="erp-tab">03. Anexos e Documentos</button>
+            <button onclick="switchTab('audit')" id="tab-btn-audit" class="erp-tab">04. Histórico de Auditoria</button>
+            <button onclick="switchTab('recursos')" id="tab-btn-recursos" class="erp-tab">05. Recursos Académicos</button>
+        </div>
+
+        <!-- CONTEÚDO DAS ABAS -->
+        <div class="erp-card flex flex-col md:flex-row border-t-0 shadow-lg h-[500px]">
+            
+            <!-- Barra lateral de ícones -->
+            <div class="w-full md:w-12 bg-slate-100 border-r border-slate-300 p-2 flex md:flex-col gap-6 items-center">
+                <span class="material-symbols-outlined sidebar-icon" onclick="toggleModal()">add_box</span>
+                <span class="material-symbols-outlined sidebar-icon" onclick="window.printFullTable()">print</span>
+                <span class="material-symbols-outlined sidebar-icon" onclick="switchTab('audit')">history</span>
+                <div class="md:mt-auto"><span class="material-symbols-outlined sidebar-icon text-red-400" onclick="window.bulkDelete()">delete_sweep</span></div>
+            </div>
+
+            <!-- Views -->
+            <div class="flex-1 overflow-auto bg-white">
+                
+                <!-- ABA 01: LISTA PRINCIPAL -->
+                <div id="view-linhas" class="tab-content active">
+                    <table id="mainTable">
+                        <thead>
+                            <tr>
+                                <th class="w-10 text-center">SEL.</th>
+                                <th class="w-40">Identificação ID</th>
+                                <th>Nome Completo do Candidato</th>
+                                <th class="w-32">Categoria Profissional</th>
+                                <th class="w-20 text-right">Nota Cert.</th>
+                                <th class="w-24 text-right">Média Final</th>
+                                <th class="w-32 text-center">Estado</th>
+                                <th class="w-28 text-right">Acções</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- ABA 02: VAGA -->
+            
+<div id="view-vaga" class="tab-content p-10">
+    <div class="max-w-2xl space-y-6">
+        <h3 class="text-sm font-black text-slate-700 uppercase border-b border-slate-200 pb-2">Atribuição de Posto de Trabalho</h3>
+        <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-1">
+                <label class="text-[9px] font-bold text-slate-400 uppercase">Código da Vaga</label>
+                <select id="input-vaga-cod" class="erp-input font-bold">
+    <option value="">CARREGANDO VAGAS...</option>
+</select>
+            </div>
+            
+            <div class="space-y-1">
+                <label class="text-[9px] font-bold text-slate-400 uppercase">Província de Destino</label>
+                <select id="vaga-provincia" class="erp-input font-bold">
+                    <option value="">SELECCIONE...</option>
+                </select>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[9px] font-bold text-slate-400 uppercase">Distrito de Destino</label>
+                <select id="vaga-distrito" class="erp-input font-bold" disabled>
+                    <option value="">SELECCIONE PROVÍNCIA PRIMEIRO</option>
+                </select>
+            </div>
+        </div>
+        <button id="btnGravarVaga" class="bg-slate-700 text-white px-8 py-2 rounded-sm font-bold uppercase text-[10px] hover:bg-slate-900 transition-all">Gravar Vinculação</button>
+    </div>
+</div>
+
+                <!-- ABA 03: DOCUMENTOS -->
+                <div id="view-docs" class="tab-content">
+                    <table class="w-full">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="!bg-slate-200 !text-slate-600">Tipo de Documento</th>
+                                <th class="!bg-slate-200 !text-slate-600">Referência</th>
+                                <th class="!bg-slate-200 !text-slate-600">Data Submissão</th>
+                                <th class="!bg-slate-200 !text-slate-600 text-right">Acções</th>
+                            </tr>
+                        </thead>
+                        <tbody id="docs-body">
+                            <tr><td colspan="4" class="p-20 text-center text-slate-400">Seleccione um candidato para ver os anexos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ABA 04: AUDITORIA -->
+                <div id="view-audit" class="tab-content">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="!bg-slate-100 !text-slate-600">Data / Hora</th>
+                                <th class="!bg-slate-100 !text-slate-600">Operação</th>
+                                <th class="!bg-slate-100 !text-slate-600">Utilizador</th>
+                                <th class="!bg-slate-100 !text-slate-600">Detalhes Técnicos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-body"></tbody>
+                    </table>
+                </div>
+                <!-- Aba 05: RECURSOS -->
+<!-- Aba 05: RECURSOS -->
+<div id="view-recursos" class="tab-content">
+    <table class="w-full">
+        <thead class="bg-slate-50">
+            <tr>
+                <!-- Adicionei !text-slate-900 para forçar a cor preta no texto -->
+                <th class="!bg-slate-100 !text-slate-900">Candidato</th>
+                <th class="!bg-slate-100 !text-slate-900">Questão</th>
+                <th class="!bg-slate-100 !text-slate-900">Argumento/Mensagem</th>
+                <th class="!bg-slate-100 !text-slate-900 text-right">Ação</th>
+            </tr>
+        </thead>
+        <tbody id="recursos-body">
+            <!-- Dados virão do Firebase -->
+        </tbody>
+    </table>
+</div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE CADASTRO -->
+    <div id="modal" class="fixed inset-0 z-[150] modal-overlay hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl border border-slate-400 shadow-2xl">
+            <div class="bg-slate-800 p-3 text-white flex justify-between items-center">
+                <span class="font-bold text-[10px] uppercase">Novo Registo Técnico</span>
+                <span class="material-symbols-outlined cursor-pointer text-sm" onclick="toggleModal()">close</span>
+            </div>
+            <form id="candidateForm" class="p-8 space-y-4">
+                <input type="text" id="reg-nome" placeholder="NOME COMPLETO" required class="erp-input h-10 font-bold uppercase">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" step="0.01" id="reg-nota-curso" placeholder="NOTA CURSO" required class="erp-input h-10">
+                    <input type="number" step="0.01" id="reg-media-cert" placeholder="MÉDIA CERTIFICADO" required class="erp-input h-10">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="reg-categoria" class="erp-input h-10 font-bold">
+                        <option value="Docente N3">Docente N3</option>
+                        <option value="Docente N1">Docente N1</option>
+                    </select>
+                    <input type="number" id="reg-tempo" placeholder="TEMPO SERVIÇO (ANOS)" required class="erp-input h-10">
+                </div>
+                <button type="submit" class="w-full bg-slate-700 text-white py-3 font-bold uppercase text-[11px]">Confirmar Registo</button>
+            </form>
+        </div>
+    </div>
+
+<script type="module">
+    // 1. IMPORTS (Consolidados)
+    import { db } from './js/firebase-config.js';
+    import { 
+        collection, 
+        onSnapshot, 
+        query, 
+        updateDoc, 
+        doc, 
+        orderBy 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    
+    import { components } from './js/components.js';
+    import { 
+        getCandidates, 
+        registerCandidate, 
+        deleteCandidate, 
+        getAuditLogs 
+    } from './js/database.js';
+    import { generatePDF } from './js/pdf-generator.js';
+
+    // Inicialização da Navegação
+    components.init('candidates', 'Queah', 'admin', 'Lançamento de Fichas');
+
+    let selectedId = null;
+    let allCandidatos = [];
+    let locationsData = {};
+
+    // --- 2. GESTÃO DE GEOGRAFIA (Para Aba 02: Identificação de Vaga) ---
+    const provSelectVaga = document.getElementById('vaga-provincia');
+    const distSelectVaga = document.getElementById('vaga-distrito');
+
+    if (provSelectVaga && distSelectVaga) {
+        // Escutar localidades reais do banco
+        onSnapshot(collection(db, "locations"), (snap) => {
+            provSelectVaga.innerHTML = '<option value="">SELECCIONE PROVÍNCIA</option>';
+            snap.forEach(doc => {
+                const data = doc.data();
+                locationsData[data.name] = data.districts || [];
+                provSelectVaga.innerHTML += `<option value="${data.name}">${data.name}</option>`;
+            });
+        });
+
+        // Filtro dinâmico de distritos
+        provSelectVaga.onchange = (e) => {
+            const prov = e.target.value;
+            if (prov) {
+                const districts = locationsData[prov] || [];
+                distSelectVaga.innerHTML = '<option value="">SELECCIONE DISTRITO</option>';
+                districts.forEach(d => {
+                    distSelectVaga.innerHTML += `<option value="${d}">${d}</option>`;
+                });
+                distSelectVaga.disabled = false;
+            } else {
+                distSelectVaga.innerHTML = '<option value="">SELECCIONE PROVÍNCIA PRIMEIRO</option>';
+                distSelectVaga.disabled = true;
+            }
+        };
+    }
+
+    // Gravar vinculação de vaga no candidato
+    const btnGravarVaga = document.getElementById('btnGravarVaga');
+    if (btnGravarVaga) {
+        btnGravarVaga.onclick = async () => {
+            if (!selectedId) {
+                alert("Seleccione um candidato na lista primeiro!");
+                return;
+            }
+
+            const vagaData = {
+                codigo: document.getElementById('input-vaga-cod').value,
+                provincia: provSelectVaga.value,
+                distrito: distSelectVaga.value,
+                dataVinculacao: new Date().toISOString()
+            };
+
+            if (!vagaData.codigo || !vagaData.provincia || !vagaData.distrito) {
+                alert("Preencha todos os campos da vaga!");
+                return;
+            }
+
+            try {
+                const { updateCandidateVacancy } = await import('./js/database.js');
+                await updateCandidateVacancy(selectedId, vagaData);
+                alert("Vaga vinculada com sucesso ao candidato!");
+                
+                // Limpar campos
+                document.getElementById('input-vaga-cod').value = "";
+                provSelectVaga.value = "";
+                distSelectVaga.innerHTML = '<option value="">SELECCIONE PROVÍNCIA PRIMEIRO</option>';
+                distSelectVaga.disabled = true;
+            } catch (e) {
+                console.error(e);
+                alert("Erro ao gravar vinculação.");
+            }
+        };
+    }
+    onSnapshot(collection(db, "vagas_disponiveis"), (snap) => {
+    const vagaSelect = document.getElementById('input-vaga-cod');
+    vagaSelect.innerHTML = '<option value="">SELECCIONE O CÓDIGO DA VAGA</option>';
+    snap.forEach(doc => {
+        const vaga = doc.data();
+        vagaSelect.innerHTML += `<option value="${vaga.codigo}">${vaga.codigo} - ${vaga.descricao}</option>`;
+    });
+});
+// --- 1. POPULAR CATEGORIAS NO MODAL DE NOVO CANDIDATO ---
+onSnapshot(collection(db, "categorias_profissionais"), (snap) => {
+    const select = document.getElementById('reg-categoria');
+    select.innerHTML = '<option value="">SELECCIONE CATEGORIA</option>';
+    snap.forEach(doc => {
+        select.innerHTML += `<option value="${doc.data().nome}">${doc.data().nome}</option>`;
+    });
+});
+
+// --- 2. POPULAR CÓDIGOS DE VAGA NA ABA 02 ---
+onSnapshot(collection(db, "vagas_disponiveis"), (snap) => {
+    const select = document.getElementById('input-vaga-cod');
+    if(select) {
+        select.innerHTML = '<option value="">SELECCIONE A VAGA</option>';
+        snap.forEach(doc => {
+            select.innerHTML += `<option value="${doc.id}">${doc.id} - ${doc.data().descricao}</option>`;
+        });
+    }
+});
+    // --- 3. CARREGAR LISTA PRINCIPAL (CANDIDATOS) ---
+    getCandidates((data) => {
+        allCandidatos = data;
+        const tableBody = document.getElementById('table-body');
+        tableBody.innerHTML = data.map(c => `
+            <tr class="group cursor-pointer ${selectedId === c.id ? 'selected-row' : ''}" onclick="window.selectRow('${c.id}', '${c.nome}')">
+                <td class="text-center"><input type="radio" name="row-sel" ${selectedId === c.id ? 'checked' : ''}></td>
+                <td class="font-mono text-slate-400 text-[10px] uppercase">${c.id}</td>
+                <td class="font-black text-slate-700 uppercase">${c.nome}</td>
+                <td class="font-bold text-slate-400 text-[9px] uppercase">${c.categoria}</td>
+                <td class="text-right font-bold text-slate-600">${parseFloat(c.mediaCertificado || 0).toFixed(2)}</td>
+                <td class="text-right font-black text-slate-900">${c.mediaFinal || '---'}</td>
+                <td class="text-center">
+                    <span class="px-2 py-0.5 border font-bold text-[9px] uppercase ${c.status === 'APURADO' ? 'bg-slate-100 border-slate-400' : 'text-slate-400'}">
+                        ${c.status}
+                    </span>
+                </td>
+                <td class="text-right">
+                    <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all">
+                        <span class="material-symbols-outlined sidebar-icon text-sm" onclick="window.printSingle('${c.id}')">print</span>
+                        <span class="material-symbols-outlined sidebar-icon text-sm text-red-400" onclick="window.del('${c.id}','${c.nome}')">delete</span>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        
+        for(let i=data.length; i<10; i++) tableBody.innerHTML += '<tr class="h-10"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    });
+
+    // --- 4. MOTOR DE SELECÇÃO ---
+    window.selectRow = (id, nome) => {
+        selectedId = id;
+        document.getElementById('selected-candidate-display').value = nome.toUpperCase();
+        const rows = document.querySelectorAll('#table-body tr');
+        rows.forEach(r => r.classList.remove('selected-row'));
+        event.currentTarget.classList.add('selected-row');
+    };
+
+    // --- 5. MOTOR DE ABAS ---
+    window.switchTab = async (tab) => {
+        document.querySelectorAll('.erp-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(v => v.classList.remove('active'));
+        
+        const btnId = (tab === 'docs') ? 'anexos' : (tab === 'recursos') ? 'recursos' : tab;
+        const btnElement = document.getElementById(`tab-btn-${btnId}`);
+        if(btnElement) btnElement.classList.add('active');
+        document.getElementById(`view-${tab}`).classList.add('active');
+
+        // AUDITORIA
+        if (tab === 'audit') {
+            const body = document.getElementById('audit-body');
+            body.innerHTML = '<tr><td colspan="4" class="p-10 text-center animate-pulse">Buscando logs de integridade...</td></tr>';
+            getAuditLogs((logs) => {
+                const filtered = selectedId ? logs.filter(l => l.details.includes(selectedId)) : logs;
+                body.innerHTML = filtered.map(l => `
+                    <tr>
+                        <td class="font-bold text-slate-500">${l.timestamp?.toDate().toLocaleString() || 'AGORA'}</td>
+                        <td class="font-black text-indigo-600 uppercase">${l.action}</td>
+                        <td class="font-bold">${l.user}</td>
+                        <td class="text-slate-400 italic">${l.details}</td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        // RECURSOS ACADÉMICOS (ITEM 13)
+        if (tab === 'recursos') {
+            const body = document.getElementById('recursos-body');
+            const q = query(collection(db, "recursos"), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snap) => {
+                body.innerHTML = snap.docs.map(d => {
+                    const r = d.data();
+                    const vereditoClass = r.veredito === 'DEFERIDO' ? 'text-emerald-500' : 'text-red-500';
+                    return `
+                        <tr class="${r.lido ? 'opacity-60' : 'bg-amber-50'} border-b">
+                            <td class="p-4 font-black uppercase">${r.candidateName}</td>
+                            <td class="p-4 font-mono text-indigo-600">#${r.questaoId.substring(0,8)}</td>
+                            <td class="p-4 italic text-[10px] break-words max-w-xs">${r.mensagem}</td>
+                            <td class="p-4 text-right">
+                                ${!r.lido ? `
+                                    <div class="flex gap-2 justify-end">
+                                        <button onclick="window.decidirRecurso('${d.id}', '${r.candidateId}', 'DEFERIR')" class="bg-emerald-600 text-white px-3 py-1 rounded text-[9px] font-bold uppercase">Deferir (Aceitar)</button>
+                                        <button onclick="window.decidirRecurso('${d.id}', '${r.candidateId}', 'INDEFERIR')" class="bg-red-600 text-white px-3 py-1 rounded text-[9px] font-bold uppercase">Indeferir</button>
+                                    </div>
+                                ` : `
+                                    <span class="font-black text-[10px] ${vereditoClass}">${r.veredito || 'PROCESSADO'}</span>
+                                `}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            });
+        }
+
+        // DOCUMENTOS
+        if (tab === 'docs' && selectedId) {
+            document.getElementById('docs-body').innerHTML = `
+                <tr>
+                    <td class="font-bold">CERTIFICADO_HABILITACOES.PDF</td>
+                    <td class="font-mono text-slate-400">#DOC-8821</td>
+                    <td>05/06/2026</td>
+                    <td class="text-right text-indigo-600 font-black cursor-pointer hover:underline">DESCARREGAR</td>
+                </tr>
+            `;
+        }
+    };
+
+    // --- 6. AÇÕES GLOBAIS ---
+    window.printSingle = async (id) => {
+        const c = allCandidatos.find(x => x.id === id);
+        await generatePDF(`Ficha Individual`, { ...c });
+    };
+
+    window.del = async (id, nome) => await deleteCandidate(id, nome);
+
+    window.toggleModal = () => document.getElementById('modal').classList.toggle('hidden');
+
+    window.decidirRecurso = async (recursoId, candidateId, acao) => {
+        const msg = acao === 'DEFERIR' ? "Aceitar recurso e marcar candidato como revisado?" : "Rejeitar recurso e manter nota actual?";
+        if (confirm(msg)) {
+            const { processarRecurso } = await import('./js/database.js');
+            await processarRecurso(recursoId, candidateId, acao);
+            alert("Veredito aplicado com sucesso!");
+        }
+    };
+
+    // Submissão do Formulário de Novo Candidato
+    document.getElementById('candidateForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const data = {
+            nome: document.getElementById('reg-nome').value,
+            notaFinalCurso: document.getElementById('reg-nota-curso').value,
+            mediaCertificado: document.getElementById('reg-media-cert').value,
+            categoria: document.getElementById('reg-categoria').value,
+            tempoServico: document.getElementById('reg-tempo').value
+        };
+        await registerCandidate(data);
+        window.toggleModal();
+        e.target.reset();
+    };
+
+    // Motor de Pesquisa
+    document.getElementById('search-bar').oninput = (e) => {
+        const val = e.target.value.toLowerCase();
+        document.querySelectorAll('#table-body tr').forEach(row => {
+            if(row.innerText.trim() !== "") {
+                row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+            }
+        });
+    };
+</script>
+</body>
+</html>

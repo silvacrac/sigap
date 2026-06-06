@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAP - Inscrição Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; }
+        .erp-input { border: 1px solid #CBD5E1; padding: 12px 14px; border-radius: 8px; outline: none; width: 100%; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .erp-input:focus { border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); background-color: #FFF; }
+        .logo-small { height: 32px; width: auto; }
+        select:disabled { background-color: #F1F5F9; cursor: not-allowed; }
+    </style>
+</head>
+<body class="p-4 md:p-10 flex flex-col items-center">
+    
+    <main class="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-500">
+        <div class="bg-[#0F172A] p-8 text-white flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black tracking-tighter uppercase tracking-widest">Inscrição de Candidato</h2>
+                <p class="text-indigo-400 text-[10px] font-bold uppercase tracking-widest mt-1">Concurso Público de Recrutamento 2026</p>
+            </div>
+            <img src="logo.png" alt="SIGAP" class="logo-small">
+        </div>
+
+        <form id="registrationForm" class="p-8 space-y-10">
+            <!-- SEÇÃO 1: IDENTIFICAÇÃO -->
+            <div class="space-y-6">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-l-4 border-indigo-500 pl-3">1. Identificação Pessoal</h3>
+                <div class="grid grid-cols-1 gap-4">
+                    <input type="text" id="fullName" placeholder="NOME COMPLETO (CONFORME DOCUMENTO)" required class="erp-input uppercase font-bold">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="text" id="biNumber" placeholder="NÚMERO DE BI / NUIT" required class="erp-input">
+                        <select id="province" required class="erp-input font-bold text-slate-600">
+                            <option value="">A CARREGAR PROVÍNCIAS...</option>
+                        </select>
+                    </div>
+                    <!-- NOVO: Distrito Dinâmico -->
+                    <select id="district" required disabled class="erp-input font-bold text-slate-600">
+                        <option value="">SELECCIONE PRIMEIRO A PROVÍNCIA</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 2: DADOS ACADÉMICOS -->
+          <div class="space-y-6">
+    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-l-4 border-indigo-500 pl-3">
+        2. Dados Académicos & Profissionais
+    </h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <input type="number"
+               step="0.01"
+               id="courseGrade"
+               placeholder="NOTA FINAL DO CURSO"
+               required
+               class="erp-input">
+
+        <input type="number"
+               step="0.01"
+               id="certAverage"
+               placeholder="MÉDIA DO CERTIFICADO"
+               required
+               class="erp-input">
+
+        <!-- Categoria Profissional -->
+        <div class="flex gap-2">
+            <select id="category"
+                    required
+                    class="erp-input font-bold text-slate-600 flex-1">
+                <option value="">CATEGORIA PROFISSIONAL</option>
+                <option value="Docente N3">Docente N3</option>
+                <option value="Docente N1">Docente N1</option>
+                <option value="Administrativo">Administrativo</option>
+            </select>
+
+            <button type="button"
+                    id="btnOpenCategoryModal"
+                    class="w-12 min-w-[48px] bg-indigo-600 text-white rounded-xl font-black text-xl hover:bg-indigo-700 transition-all">
+                +
+            </button>
+        </div>
+
+        <input type="number"
+               id="serviceYears"
+               placeholder="TEMPO DE SERVIÇO (ANOS)"
+               required
+               class="erp-input">
+
+    </div>
+</div>
+
+<!-- Modal Nova Categoria -->
+<div id="categoryModal"
+     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+
+        <div class="bg-[#0F172A] px-6 py-5">
+            <h3 class="text-white font-black uppercase tracking-widest">
+                Nova Categoria Profissional
+            </h3>
+        </div>
+
+        <div class="p-6 space-y-4">
+
+            <input type="text"
+                   id="newCategory"
+                   placeholder="Digite a categoria profissional"
+                   class="erp-input">
+
+            <div class="flex justify-end gap-3">
+
+                <button type="button"
+                        id="btnCancelCategory"
+                        class="px-5 py-3 border border-slate-200 rounded-xl font-bold text-slate-600">
+                    Cancelar
+                </button>
+
+                <button type="button"
+                        id="btnSaveCategory"
+                        class="px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700">
+                    Adicionar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+            <!-- SEÇÃO 3: CREDENCIAIS -->
+            <div class="space-y-6">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-l-4 border-indigo-500 pl-3">3. Credenciais de Acesso</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="email" id="regEmail" placeholder="E-MAIL OFICIAL (PARA LOGIN)" required class="erp-input">
+                    <input type="password" id="regPassword" placeholder="DEFINIR PALAVRA-PASSE" required class="erp-input">
+                </div>
+            </div>
+
+            <!-- AVISO DE SEGURANÇA -->
+            <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 flex gap-4">
+                <div class="flex items-center">
+                    <input type="checkbox" required class="w-5 h-5 rounded text-indigo-600 border-slate-300">
+                </div>
+                <p class="text-[10px] text-indigo-700 font-bold leading-relaxed uppercase">
+                    CONFIRMO A VERACIDADE DOS DADOS. O SISTEMA SIGAP AUDITA TODAS AS INFORMAÇÕES JUNTO À FUNÇÃO PÚBLICA (ITEM 12).
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-slate-100">
+                <button type="submit" id="btnRegister" class="flex-[2] bg-indigo-600 text-white font-black py-4 rounded-xl hover:bg-indigo-700 transition-all uppercase text-xs tracking-widest shadow-xl shadow-indigo-500/20">Finalizar Inscrição</button>
+                <a href="login.html" class="flex-1 border border-slate-200 text-slate-400 font-bold py-4 rounded-xl text-center uppercase text-xs hover:bg-white hover:text-slate-600 transition-all">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <footer class="mt-10 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+        Sistema de Gestão de Apuramento Público © 2026
+    </footer>
+
+
+<script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { registerCandidateFull } from './js/auth.js';
+
+    const form = document.getElementById('registrationForm');
+    const provinceSelect = document.getElementById('province');
+    const districtSelect = document.getElementById('district');
+
+    let locationsData = {};
+
+    // --- 1. CARREGAR LOCALIDADES EM TEMPO REAL DO FIREBASE ---
+    onSnapshot(collection(db, "locations"), (snap) => {
+        provinceSelect.innerHTML = '<option value="">PROVÍNCIA DE CANDIDATURA</option>';
+        snap.forEach(doc => {
+            const data = doc.data();
+            locationsData[data.name] = data.districts || [];
+            provinceSelect.innerHTML += `<option value="${data.name}">${data.name}</option>`;
+        });
+    });
+
+    // --- 2. LOGICA DE FILTRO DE DISTRITO ---
+    provinceSelect.addEventListener('change', (e) => {
+        const province = e.target.value;
+        if (province) {
+            const districts = locationsData[province] || [];
+            districtSelect.innerHTML = '<option value="">SELECCIONE O DISTRITO</option>';
+            districts.forEach(d => {
+                districtSelect.innerHTML += `<option value="${d}">${d}</option>`;
+            });
+            districtSelect.disabled = false;
+        } else {
+            districtSelect.innerHTML = '<option value="">SELECCIONE PRIMEIRO A PROVÍNCIA</option>';
+            districtSelect.disabled = true;
+        }
+    });
+
+// --- MODAL CATEGORIA PROFISSIONAL ---
+const categoryModal = document.getElementById('categoryModal');
+const btnOpenCategoryModal = document.getElementById('btnOpenCategoryModal');
+const btnCancelCategory = document.getElementById('btnCancelCategory');
+const btnSaveCategory = document.getElementById('btnSaveCategory');
+const newCategory = document.getElementById('newCategory');
+const categorySelect = document.getElementById('category');
+
+if (btnOpenCategoryModal) {
+
+    btnOpenCategoryModal.addEventListener('click', () => {
+        categoryModal.classList.remove('hidden');
+        categoryModal.classList.add('flex');
+        newCategory.focus();
+    });
+
+    btnCancelCategory.addEventListener('click', () => {
+        categoryModal.classList.add('hidden');
+        categoryModal.classList.remove('flex');
+        newCategory.value = '';
+    });
+
+    btnSaveCategory.addEventListener('click', () => {
+
+        const categoria = newCategory.value.trim();
+
+        if (!categoria) return;
+
+        // Evita duplicados
+        const existe = [...categorySelect.options]
+            .some(opt => opt.value.toLowerCase() === categoria.toLowerCase());
+
+        if (!existe) {
+            const option = document.createElement('option');
+            option.value = categoria;
+            option.textContent = categoria;
+            categorySelect.appendChild(option);
+        }
+
+        categorySelect.value = categoria;
+
+        newCategory.value = '';
+        categoryModal.classList.add('hidden');
+        categoryModal.classList.remove('flex');
+    });
+
+    categoryModal.addEventListener('click', (e) => {
+        if (e.target === categoryModal) {
+            categoryModal.classList.add('hidden');
+            categoryModal.classList.remove('flex');
+        }
+    });
+}
+
+
+
+    // --- 3. SUBMISSÃO DO FORMULÁRIO ---
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnRegister');
+        const originalText = btn.innerText;
+        btn.innerText = "A PROCESSAR...";
+        btn.disabled = true;
+
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPassword').value;
+        
+        const formData = {
+            nome: document.getElementById('fullName').value,
+            bi: document.getElementById('biNumber').value,
+            provincia: document.getElementById('province').value,
+            distrito: document.getElementById('district').value, // Novo campo salvo
+            notaFinalCurso: document.getElementById('courseGrade').value,
+            mediaCertificado: document.getElementById('certAverage').value,
+            categoria: document.getElementById('category').value,
+            tempoServico: document.getElementById('serviceYears').value
+        };
+
+        try {
+            await registerCandidateFull(email, pass, formData);
+            alert("Inscrição realizada com sucesso! Bem-vindo ao sistema.");
+            window.location.href = "login.html";
+        } catch (error) {
+            console.error(error);
+            alert("Erro na inscrição: " + error.message);
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

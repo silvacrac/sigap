@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAP - Centro de Orquestração e Configurações</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        
+        .config-sidebar-item.active { background: #EEF2FF; color: #6366F1; border-right: 4px solid #6366F1; }
+        .erp-card { background: white; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .erp-input { border: 1px solid #CBD5E1; padding: 10px 14px; border-radius: 8px; outline: none; width: 100%; font-size: 13px; transition: all 0.2s; }
+        .erp-input:focus { border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #CBD5E1; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #6366F1; }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .pdf-preview-pattern { background-image: radial-gradient(#CBD5E1 0.5px, transparent 0.5px), radial-gradient(#CBD5E1 0.5px, #ffffff 0.5px); background-size: 10px 10px; }
+            
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <main class="md:pl-64 px-4 pb-24">
+        <div class="max-w-[1600px] mx-auto pt-8">
+            
+            <div class="mb-8">
+                <h1 class="text-4xl font-black text-slate-900 tracking-tighter">CENTRO DE CONTROLO</h1>
+                <p class="text-slate-500 font-bold text-xs uppercase tracking-[0.2em]">Orquestração do Sistema e Parâmetros Globais</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- MENU LATERAL DE CONFIGURAÇÕES -->
+                <aside class="lg:col-span-3 space-y-2">
+                    <button onclick="switchTab('tab-geral')" class="config-sidebar-item active w-full flex items-center gap-3 p-4 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all">
+                        <span class="material-symbols-outlined">settings</span> Parâmetros Gerais
+                    </button>
+                    <button onclick="switchTab('tab-acessos')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+                        <span class="material-symbols-outlined">shield_person</span> Gestão de Acessos
+                    </button>
+                    <button onclick="switchTab('tab-geografia')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+                        <span class="material-symbols-outlined">map</span> Geografia & Localidades
+                    </button>
+                    <button onclick="switchTab('tab-pdf')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+                        <span class="material-symbols-outlined">picture_as_pdf</span> Customização de PDFs
+                    </button>
+                    <button onclick="switchTab('tab-seguranca')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+                        <span class="material-symbols-outlined">security</span> Segurança & Redes
+                    </button>
+                    <button onclick="switchTab('tab-vagas')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+    <span class="material-symbols-outlined">work</span> Gestão de Vagas
+</button>
+<button onclick="switchTab('tab-categorias')" class="config-sidebar-item w-full flex items-center gap-3 p-4 rounded-xl text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all">
+    <span class="material-symbols-outlined">category</span> Categorias Profissionais
+</button>
+                    <div class="pt-10">
+                        <button onclick="confirmReset()" class="w-full bg-red-600 text-white p-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-red-500/20 hover:bg-red-700 transition-all active:scale-95">
+                            Reset Total do Sistema
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- CONTEÚDO -->
+                <section class="lg:col-span-9">
+
+                    <!-- TAB 1: GERAL -->
+                    <div id="tab-geral" class="tab-content active animate-in fade-in duration-500">
+                        <div class="erp-card p-8 space-y-8">
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 mb-6 border-l-4 border-indigo-500 pl-4">Identidade do Sistema</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Nome da Instituição</label>
+                                        <input type="text" id="inst-name-input" class="erp-input font-bold">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Título do Processo</label>
+                                        <input type="text" id="proc-title-input" class="erp-input font-bold">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-8 border-t border-slate-100">
+                                <h3 class="text-xl font-black text-slate-900 mb-6 border-l-4 border-slate-300 pl-4">Estado e Manutenção</h3>
+                                <div class="flex items-center justify-between p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900 uppercase tracking-tighter">Modo de Manutenção Ativo</p>
+                                        <p class="text-xs text-slate-400">Bloqueia o acesso de todos os utilizadores exceto Administradores.</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="check-maintenance">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ACESSOS -->
+                    <div id="tab-acessos" class="tab-content animate-in fade-in duration-500">
+                        <div class="erp-card overflow-hidden">
+                            <div class="p-8 border-b border-slate-100 flex justify-between items-center">
+                                <h3 class="text-xl font-black text-slate-900">Utilizadores na Cloud</h3>
+                            </div>
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <tr>
+                                        <th class="p-6">Utilizador</th>
+                                        <th>Cargo</th>
+                                        <th>Estado</th>
+                                        <th class="p-6 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="text-sm divide-y divide-slate-100">
+                                    <!-- Dinâmico -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: GEOGRAFIA (NOVO) -->
+                    <div id="tab-geografia" class="tab-content animate-in fade-in duration-500">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Gestão de Províncias -->
+                            <div class="erp-card p-8 space-y-6">
+                                <h3 class="text-xl font-black text-slate-900 border-l-4 border-indigo-500 pl-4 uppercase tracking-tighter">Províncias</h3>
+                                <div class="flex gap-2">
+                                    <input type="text" id="new-province-input" placeholder="NOVA PROVÍNCIA..." class="erp-input uppercase">
+                                    <button id="btnAddProvince" class="bg-slate-800 text-white px-6 py-2 rounded-lg font-black text-[10px] uppercase shadow-lg hover:bg-black transition-all">Adicionar</button>
+                                </div>
+                                <div class="overflow-y-auto max-h-[350px] border border-slate-100 rounded-xl bg-slate-50" id="province-list-container">
+                                    <!-- Lista real do Firebase -->
+                                </div>
+                            </div>
+
+                            <!-- Gestão de Distritos -->
+                            <div class="erp-card p-8 space-y-6">
+                                <h3 class="text-xl font-black text-slate-900 border-l-4 border-slate-300 pl-4 uppercase tracking-tighter italic">Distritos de <span id="selected-province-title" class="text-indigo-600">---</span></h3>
+                                <div class="flex gap-2">
+                                    <input type="text" id="new-district-input" placeholder="NOVO DISTRITO..." class="erp-input uppercase">
+                                    <button id="btnAddDistrict" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-black text-[10px] uppercase shadow-lg hover:bg-indigo-700 transition-all">Vincular</button>
+                                </div>
+                                <div class="overflow-y-auto max-h-[350px] border border-slate-100 rounded-xl bg-white" id="district-list-container">
+                                    <p class="p-10 text-center text-slate-300 italic text-[10px]">Selecione uma Província à esquerda.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: PDF STUDIO -->
+                    <div id="tab-pdf" class="tab-content animate-in fade-in duration-500">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="erp-card p-8 space-y-6">
+                                <h3 class="text-xl font-black text-slate-900">PDF Designer</h3>
+                                <div class="space-y-4">
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cor de Destaque</label>
+                                        <div class="flex gap-2">
+                                            <input type="color" id="pdf-color-picker" class="h-10 w-20 rounded-lg cursor-pointer">
+                                            <input type="text" id="pdf-color-hex" class="erp-input flex-1 font-mono uppercase">
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Logo do Cabeçalho (URL)</label>
+                                        <input type="text" id="pdf-logo-url" placeholder="https://..." class="erp-input">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rodapé Institucional</label>
+                                        <textarea id="pdf-footer-input" class="erp-input h-24" placeholder="Ex: Este documento é oficial..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="erp-card overflow-hidden flex flex-col">
+                                <div class="p-4 bg-slate-100 font-black text-[9px] text-slate-400 uppercase text-center border-b">Pré-visualização Dinâmica</div>
+                                <div class="flex-1 p-8 pdf-preview-pattern">
+                                    <div class="w-full h-full bg-white shadow-2xl border border-slate-200 flex flex-col">
+                                        <div id="preview-header" class="h-12 w-full flex items-center px-4 transition-colors">
+                                            <div class="w-6 h-6 bg-white/30 rounded"></div>
+                                        </div>
+                                        <div class="p-6 space-y-4 flex-1">
+                                            <div class="h-3 bg-slate-100 w-3/4 rounded"></div>
+                                            <div class="h-1.5 bg-slate-50 w-full rounded"></div>
+                                            <div class="h-1.5 bg-slate-50 w-full rounded"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: SEGURANÇA -->
+                    <div id="tab-seguranca" class="tab-content animate-in fade-in duration-500">
+                        <div class="erp-card p-8 space-y-8">
+                            <h3 class="text-xl font-black text-slate-900 mb-6 border-l-4 border-red-500 pl-4">Protocolos de Segurança</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900 uppercase">Geo-Fencing (MZ-Only)</p>
+                                        <p class="text-xs text-slate-400">Bloqueia acessos fora do território nacional.</p>
+                                    </div>
+                                    <label class="switch"><input type="checkbox" id="check-geo"><span class="slider"></span></label>
+                                </div>
+                                <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900 uppercase">Anti-Screen Capture</p>
+                                        <p class="text-xs text-slate-400">Desativa atalhos de print-screen no navegador.</p>
+                                    </div>
+                                    <label class="switch"><input type="checkbox" id="check-prints"><span class="slider"></span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+<!-- TAB: GESTÃO DE VAGAS -->
+<div id="tab-vagas" class="tab-content animate-in fade-in duration-500">
+    <div class="erp-card p-8 space-y-6">
+        <h3 class="text-xl font-black text-slate-900 border-l-4 border-indigo-500 pl-4 uppercase">Criação de Vagas Oficiais</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input type="text" id="vaga-cod-new" placeholder="CÓDIGO (Ex: MP-DOC-01)" class="erp-input uppercase">
+            <input type="text" id="vaga-desc-new" placeholder="DESCRIÇÃO (Ex: Docente N4)" class="erp-input uppercase">
+            <button onclick="window.cadastrarVaga()" class="bg-indigo-600 text-white font-black py-2 rounded-lg text-[10px] uppercase">Cadastrar Vaga</button>
+        </div>
+        <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-left text-[11px]">
+                <thead class="bg-slate-50 uppercase font-black text-slate-400">
+                    <tr><th class="p-4">Código</th><th class="p-4">Descrição</th><th class="p-4 text-right">Acções</th></tr>
+                </thead>
+                <tbody id="vagas-table-body" class="divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: CATEGORIAS -->
+<div id="tab-categorias" class="tab-content animate-in fade-in duration-500">
+    <div class="erp-card p-8 space-y-6">
+        <h3 class="text-xl font-black text-slate-900 border-l-4 border-emerald-500 pl-4 uppercase">Categorias do Sistema</h3>
+        <div class="flex gap-4">
+            <input type="text" id="cat-nome-new" placeholder="NOME DA CATEGORIA (Ex: AUXILIAR ADMINISTRATIVO)" class="erp-input uppercase">
+            <button onclick="window.cadastrarCategoria()" class="bg-emerald-600 text-white font-black px-8 py-2 rounded-lg text-[10px] uppercase">Adicionar</button>
+        </div>
+        <div id="categorias-list" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
+</div>
+                    <!-- SALVAR -->
+                    <div class="mt-8 flex justify-end">
+                        <button id="btnSaveAll" class="bg-indigo-600 text-white px-12 py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl shadow-indigo-500/40 hover:bg-indigo-700 active:scale-95 transition-all">
+                            Gravar Todas as Configurações
+                        </button>
+                    </div>
+
+                </section>
+            </div>
+        </div>
+    </main>
+
+<script type="module">
+    import { components } from './js/components.js';
+    import { db, auth } from './js/firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { doc, getDoc, updateDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { saveAudit, addProvince, addDistrict, removeLocation } from './js/database.js';
+import { saveVaga, deleteVaga, saveCategoriaGlobal, deleteCategoriaGlobal } from './js/database.js';
+let currentProvince = "";
+
+    // --- 1. CARREGAMENTO IMEDIATO (A Nav aparece aqui na hora) ---
+    components.init('config', 'A carregar...', 'admin', 'Centro de Orquestração');
+
+// --- LÓGICA DE VAGAS ---
+onSnapshot(collection(db, "vagas_disponiveis"), (snap) => {
+    const body = document.getElementById('vagas-table-body');
+    body.innerHTML = snap.docs.map(d => `
+        <tr>
+            <td class="p-4 font-black">${d.id}</td>
+            <td class="p-4">${d.data().descricao}</td>
+            <td class="p-4 text-right">
+                <button onclick="window.removerVaga('${d.id}')" class="text-red-500"><span class="material-symbols-outlined text-sm">delete</span></button>
+            </td>
+        </tr>
+    `).join('');
+});
+
+window.cadastrarVaga = async () => {
+    const codigo = document.getElementById('vaga-cod-new').value;
+    const descricao = document.getElementById('vaga-desc-new').value;
+    if(codigo && descricao) {
+        await saveVaga({ codigo, descricao });
+        document.getElementById('vaga-cod-new').value = "";
+        document.getElementById('vaga-desc-new').value = "";
+    }
+};
+window.removerVaga = async (id) => { if(confirm("Remover vaga?")) await deleteVaga(id); };
+
+// --- LÓGICA DE CATEGORIAS ---
+onSnapshot(collection(db, "categorias_profissionais"), (snap) => {
+    const list = document.getElementById('categorias-list');
+    list.innerHTML = snap.docs.map(d => `
+        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-[10px] uppercase">${d.data().nome}</span>
+            <button onclick="window.removerCategoria('${d.id}')" class="text-slate-400 hover:text-red-500"><span class="material-symbols-outlined text-sm">close</span></button>
+        </div>
+    `).join('');
+});
+
+window.cadastrarCategoria = async () => {
+    const nome = document.getElementById('cat-nome-new').value;
+    if(nome) {
+        await saveCategoriaGlobal(nome);
+        document.getElementById('cat-nome-new').value = "";
+    }
+};
+window.removerCategoria = async (id) => { if(confirm("Remover categoria?")) await deleteCategoriaGlobal(id); };
+    
+    // --- 2. MONITOR DE SESSÃO E ATUALIZAÇÃO DA NAV ---
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists() || userSnap.data().role !== 'admin') {
+                    window.location.href = "portal.html";
+                    return;
+                }
+                
+                // Actualiza a Nav com o nome real (Sem sumir a barra)
+                components.init('config', userSnap.data().name, 'admin', 'Orquestração do Sistema');
+                
+                loadRealSettings();
+                loadRealUsers();
+                initLocationSync();
+            } catch (e) { console.error("Erro sessão:", e); }
+        } else {
+            window.location.href = "login.html";
+        }
+    });
+
+    // --- 3. LÓGICA DE GEOGRAFIA ---
+    function initLocationSync() {
+        onSnapshot(collection(db, "locations"), (snap) => {
+            const container = document.getElementById('province-list-container');
+            container.innerHTML = snap.docs.map(doc => {
+                const data = doc.data();
+                const activeStyle = currentProvince === data.name ? 'bg-indigo-50 border-l-4 border-indigo-600' : '';
+                return `
+                    <div class="flex justify-between items-center p-4 border-b border-slate-100 hover:bg-slate-100 cursor-pointer ${activeStyle}" 
+                         onclick="window.selectProvince('${data.name}', '${encodeURIComponent(JSON.stringify(data.districts || []))}')">
+                        <span class="font-black text-slate-700 uppercase text-[10px] tracking-widest">${data.name}</span>
+                        <button onclick="window.delLoc('${data.name}')" class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-sm">delete</span></button>
+                    </div>
+                `;
+            }).join('');
+        });
+    }
+
+    window.selectProvince = (name, districtsRaw) => {
+        currentProvince = name;
+        document.getElementById('selected-province-title').innerText = name;
+        const districts = JSON.parse(decodeURIComponent(districtsRaw));
+        const container = document.getElementById('district-list-container');
+        container.innerHTML = districts.map(d => `
+            <div class="flex justify-between items-center p-3 border-b border-slate-50 group hover:bg-indigo-50/50">
+                <span class="font-bold text-slate-500 uppercase text-[9px] tracking-widest">${d}</span>
+                <span class="material-symbols-outlined text-slate-200 cursor-pointer hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all" onclick="window.delLoc('${name}', '${d}')">close</span>
+            </div>
+        `).join('') || '<p class="p-10 text-center text-slate-300 italic text-[10px]">Sem distritos cadastrados.</p>';
+    };
+
+    document.getElementById('btnAddProvince').onclick = async () => {
+        const input = document.getElementById('new-province-input');
+        if (input.value) { 
+            await addProvince(input.value); 
+            input.value = ""; 
+            await saveAudit(auth.currentUser.email, "GEO_PROVINCIA", "Nova província adicionada.");
+        }
+    };
+
+    document.getElementById('btnAddDistrict').onclick = async () => {
+        const input = document.getElementById('new-district-input');
+        if (input.value && currentProvince) { 
+            await addDistrict(currentProvince, input.value); 
+            input.value = ""; 
+            alert("Distrito vinculado!");
+        } else { alert("Selecione uma província primeiro."); }
+    };
+
+    window.delLoc = async (prov, dist = null) => { await removeLocation(prov, dist); };
+
+    // --- 4. CONFIGURAÇÕES GERAIS ---
+    async function loadRealSettings() {
+        const snap = await getDoc(doc(db, "settings", "global"));
+        if (!snap.exists()) return;
+        const s = snap.data();
+        document.getElementById('inst-name-input').value = s.institutionName || "";
+        document.getElementById('proc-title-input').value = s.processTitle || "";
+        document.getElementById('check-maintenance').checked = s.isMaintenance || false;
+        document.getElementById('pdf-color-picker').value = s.pdfColor || "#0F172A";
+        document.getElementById('preview-header').style.backgroundColor = s.pdfColor || "#0F172A";
+        document.getElementById('pdf-logo-url').value = s.headerLogoUrl || "";
+        document.getElementById('pdf-footer-input').value = s.pdfFooterText || "";
+        document.getElementById('check-geo').checked = s.geoFencing || false;
+        document.getElementById('check-prints').checked = s.blockPrints || false;
+    }
+
+    async function loadRealUsers() {
+        const tbody = document.getElementById('users-table-body');
+        const snap = await getDocs(collection(db, "users"));
+        tbody.innerHTML = snap.docs.map(u => {
+            const user = u.data();
+            return `<tr><td class="p-6 font-bold text-slate-900">${user.name}</td><td>${user.role}</td><td class="text-emerald-500 font-bold">ATIVO</td><td class="text-right p-6"><span class="material-symbols-outlined text-slate-300">settings</span></td></tr>`;
+        }).join('');
+    }
+
+    window.switchTab = (tabId) => {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.config-sidebar-item').forEach(i => i.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    };
+
+    document.getElementById('btnSaveAll').onclick = async () => {
+        const data = {
+            institutionName: document.getElementById('inst-name-input').value,
+            processTitle: document.getElementById('proc-title-input').value,
+            isMaintenance: document.getElementById('check-maintenance').checked,
+            pdfColor: document.getElementById('pdf-color-picker').value,
+            headerLogoUrl: document.getElementById('pdf-logo-url').value,
+            pdfFooterText: document.getElementById('pdf-footer-input').value,
+            geoFencing: document.getElementById('check-geo').checked,
+            blockPrints: document.getElementById('check-prints').checked
+        };
+        await updateDoc(doc(db, "settings", "global"), data);
+        alert("SISTEMA ACTUALIZADO!");
+    };
+</script>
+</body>
+</html>
