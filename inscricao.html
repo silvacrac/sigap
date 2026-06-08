@@ -38,7 +38,6 @@
                             <option value="">A CARREGAR PROVÍNCIAS...</option>
                         </select>
                     </div>
-                    <!-- NOVO: Distrito Dinâmico -->
                     <select id="district" required disabled class="erp-input font-bold text-slate-600">
                         <option value="">SELECCIONE PRIMEIRO A PROVÍNCIA</option>
                     </select>
@@ -46,93 +45,45 @@
             </div>
 
             <!-- SEÇÃO 2: DADOS ACADÉMICOS -->
-          <div class="space-y-6">
-    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-l-4 border-indigo-500 pl-3">
-        2. Dados Académicos & Profissionais
-    </h3>
+            <div class="space-y-6">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-l-4 border-indigo-500 pl-3">
+                    2. Dados Académicos & Profissionais
+                </h3>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="number" step="0.01" id="courseGrade" placeholder="NOTA FINAL DO CURSO" required class="erp-input">
+                    <input type="number" step="0.01" id="certAverage" placeholder="MÉDIA DO CERTIFICADO" required class="erp-input">
 
-        <input type="number"
-               step="0.01"
-               id="courseGrade"
-               placeholder="NOTA FINAL DO CURSO"
-               required
-               class="erp-input">
+                    <!-- Categoria Profissional (DINÂMICA DO BACKEND) -->
+                    <div class="flex gap-2">
+                        <select id="category" required class="erp-input font-bold text-slate-600 flex-1">
+                            <option value="">A CARREGAR CATEGORIAS...</option>
+                        </select>
 
-        <input type="number"
-               step="0.01"
-               id="certAverage"
-               placeholder="MÉDIA DO CERTIFICADO"
-               required
-               class="erp-input">
+                        <button type="button" id="btnOpenCategoryModal" class="w-12 min-w-[48px] bg-indigo-600 text-white rounded-xl font-black text-xl hover:bg-indigo-700 transition-all">
+                            +
+                        </button>
+                    </div>
 
-        <!-- Categoria Profissional -->
-        <div class="flex gap-2">
-            <select id="category"
-                    required
-                    class="erp-input font-bold text-slate-600 flex-1">
-                <option value="">CATEGORIA PROFISSIONAL</option>
-                <option value="Docente N3">Docente N3</option>
-                <option value="Docente N1">Docente N1</option>
-                <option value="Administrativo">Administrativo</option>
-            </select>
-
-            <button type="button"
-                    id="btnOpenCategoryModal"
-                    class="w-12 min-w-[48px] bg-indigo-600 text-white rounded-xl font-black text-xl hover:bg-indigo-700 transition-all">
-                +
-            </button>
-        </div>
-
-        <input type="number"
-               id="serviceYears"
-               placeholder="TEMPO DE SERVIÇO (ANOS)"
-               required
-               class="erp-input">
-
-    </div>
-</div>
-
-<!-- Modal Nova Categoria -->
-<div id="categoryModal"
-     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
-
-        <div class="bg-[#0F172A] px-6 py-5">
-            <h3 class="text-white font-black uppercase tracking-widest">
-                Nova Categoria Profissional
-            </h3>
-        </div>
-
-        <div class="p-6 space-y-4">
-
-            <input type="text"
-                   id="newCategory"
-                   placeholder="Digite a categoria profissional"
-                   class="erp-input">
-
-            <div class="flex justify-end gap-3">
-
-                <button type="button"
-                        id="btnCancelCategory"
-                        class="px-5 py-3 border border-slate-200 rounded-xl font-bold text-slate-600">
-                    Cancelar
-                </button>
-
-                <button type="button"
-                        id="btnSaveCategory"
-                        class="px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700">
-                    Adicionar
-                </button>
-
+                    <input type="number" id="serviceYears" placeholder="TEMPO DE SERVIÇO (ANOS)" required class="erp-input">
+                </div>
             </div>
 
-        </div>
-
-    </div>
-</div>
+            <!-- Modal Nova Categoria -->
+            <div id="categoryModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="bg-[#0F172A] px-6 py-5">
+                        <h3 class="text-white font-black uppercase tracking-widest">Nova Categoria Profissional</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <input type="text" id="newCategory" placeholder="Digite a categoria profissional" class="erp-input uppercase">
+                        <div class="flex justify-end gap-3">
+                            <button type="button" id="btnCancelCategory" class="px-5 py-3 border border-slate-200 rounded-xl font-bold text-slate-600">Cancelar</button>
+                            <button type="button" id="btnSaveCategory" class="px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- SEÇÃO 3: CREDENCIAIS -->
             <div class="space-y-6">
@@ -167,16 +118,17 @@
 
 <script type="module">
     import { db } from './js/firebase-config.js';
-    import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { registerCandidateFull } from './js/auth.js';
 
     const form = document.getElementById('registrationForm');
     const provinceSelect = document.getElementById('province');
     const districtSelect = document.getElementById('district');
+    const categorySelect = document.getElementById('category');
 
     let locationsData = {};
 
-    // --- 1. CARREGAR LOCALIDADES EM TEMPO REAL DO FIREBASE ---
+    // --- 1. CARREGAR LOCALIDADES EM TEMPO REAL ---
     onSnapshot(collection(db, "locations"), (snap) => {
         provinceSelect.innerHTML = '<option value="">PROVÍNCIA DE CANDIDATURA</option>';
         snap.forEach(doc => {
@@ -186,7 +138,18 @@
         });
     });
 
-    // --- 2. LOGICA DE FILTRO DE DISTRITO ---
+    // --- 2. CARREGAR CATEGORIAS EM TEMPO REAL DO BACKEND ---
+    onSnapshot(collection(db, "categorias_profissionais"), (snap) => {
+        const currentValue = categorySelect.value;
+        categorySelect.innerHTML = '<option value="">SELECCIONE CATEGORIA PROFISSIONAL</option>';
+        snap.forEach(doc => {
+            const cat = doc.data().nome;
+            categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+        });
+        if (currentValue) categorySelect.value = currentValue;
+    });
+
+    // --- 3. LOGICA DE FILTRO DE DISTRITO ---
     provinceSelect.addEventListener('change', (e) => {
         const province = e.target.value;
         if (province) {
@@ -202,63 +165,50 @@
         }
     });
 
-// --- MODAL CATEGORIA PROFISSIONAL ---
-const categoryModal = document.getElementById('categoryModal');
-const btnOpenCategoryModal = document.getElementById('btnOpenCategoryModal');
-const btnCancelCategory = document.getElementById('btnCancelCategory');
-const btnSaveCategory = document.getElementById('btnSaveCategory');
-const newCategory = document.getElementById('newCategory');
-const categorySelect = document.getElementById('category');
-
-if (btnOpenCategoryModal) {
+    // --- 4. MODAL CATEGORIA PROFISSIONAL (SALVANDO NO BACKEND) ---
+    const categoryModal = document.getElementById('categoryModal');
+    const btnOpenCategoryModal = document.getElementById('btnOpenCategoryModal');
+    const btnCancelCategory = document.getElementById('btnCancelCategory');
+    const btnSaveCategory = document.getElementById('btnSaveCategory');
+    const newCategoryInput = document.getElementById('newCategory');
 
     btnOpenCategoryModal.addEventListener('click', () => {
-        categoryModal.classList.remove('hidden');
-        categoryModal.classList.add('flex');
-        newCategory.focus();
+        categoryModal.classList.replace('hidden', 'flex');
+        newCategoryInput.focus();
     });
 
     btnCancelCategory.addEventListener('click', () => {
-        categoryModal.classList.add('hidden');
-        categoryModal.classList.remove('flex');
-        newCategory.value = '';
+        categoryModal.classList.replace('flex', 'hidden');
+        newCategoryInput.value = '';
     });
 
-    btnSaveCategory.addEventListener('click', () => {
+    btnSaveCategory.addEventListener('click', async () => {
+        const categoriaNome = newCategoryInput.value.trim().toUpperCase();
+        if (!categoriaNome) return;
 
-        const categoria = newCategory.value.trim();
+        btnSaveCategory.innerText = "...";
+        btnSaveCategory.disabled = true;
 
-        if (!categoria) return;
-
-        // Evita duplicados
-        const existe = [...categorySelect.options]
-            .some(opt => opt.value.toLowerCase() === categoria.toLowerCase());
-
-        if (!existe) {
-            const option = document.createElement('option');
-            option.value = categoria;
-            option.textContent = categoria;
-            categorySelect.appendChild(option);
-        }
-
-        categorySelect.value = categoria;
-
-        newCategory.value = '';
-        categoryModal.classList.add('hidden');
-        categoryModal.classList.remove('flex');
-    });
-
-    categoryModal.addEventListener('click', (e) => {
-        if (e.target === categoryModal) {
-            categoryModal.classList.add('hidden');
-            categoryModal.classList.remove('flex');
+        try {
+            // Salva no Firestore para que os filtros funcionem em todo o sistema
+            const catId = categoriaNome.replace(/\s+/g, '_');
+            await setDoc(doc(db, "categorias_profissionais", catId), {
+                nome: categoriaNome
+            });
+            
+            // O onSnapshot atualizará o select automaticamente
+            categorySelect.value = categoriaNome; 
+            categoryModal.classList.replace('flex', 'hidden');
+            newCategoryInput.value = '';
+        } catch (err) {
+            alert("Erro ao salvar categoria no servidor.");
+        } finally {
+            btnSaveCategory.innerText = "Adicionar";
+            btnSaveCategory.disabled = false;
         }
     });
-}
 
-
-
-    // --- 3. SUBMISSÃO DO FORMULÁRIO ---
+    // --- 5. SUBMISSÃO DO FORMULÁRIO ---
     form.onsubmit = async (e) => {
         e.preventDefault();
         const btn = document.getElementById('btnRegister');
@@ -270,10 +220,10 @@ if (btnOpenCategoryModal) {
         const pass = document.getElementById('regPassword').value;
         
         const formData = {
-            nome: document.getElementById('fullName').value,
+            nome: document.getElementById('fullName').value.toUpperCase(),
             bi: document.getElementById('biNumber').value,
             provincia: document.getElementById('province').value,
-            distrito: document.getElementById('district').value, // Novo campo salvo
+            distrito: document.getElementById('district').value,
             notaFinalCurso: document.getElementById('courseGrade').value,
             mediaCertificado: document.getElementById('certAverage').value,
             categoria: document.getElementById('category').value,

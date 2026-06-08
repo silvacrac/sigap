@@ -7,7 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    <!-- PDF Libs -->
+    
+    <!-- Bibliotecas PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     
@@ -22,7 +23,7 @@
     <main class="md:pl-64 px-4 pb-20 md:pb-8 min-h-screen">
         <div class="max-w-7xl mx-auto py-8">
             
-            <!-- Header -->
+            <!-- Cabeçalho Principal -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
                     <h1 class="text-3xl font-black text-slate-900 tracking-tighter" id="welcomeUser">Bem-vindo</h1>
@@ -33,9 +34,9 @@
                 </button>
             </div>
 
-            <!-- Dashboard de Desempenho (Grid atualizada para 4 colunas em telas grandes) -->
+            <!-- Dashboard de KPIs -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-                <!-- Card Média -->
+                <!-- KPI: Média Final -->
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
                     <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Média Final</p>
                     <div class="relative w-32 h-32 flex items-center justify-center">
@@ -47,7 +48,7 @@
                     </div>
                 </div>
                 
-                <!-- Card Ranking -->
+                <!-- KPI: Ranking -->
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
                     <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Posição no Ranking</p>
                     <h3 class="text-6xl font-black text-slate-900 tracking-tighter" id="ranking-pos">---</h3>
@@ -56,7 +57,7 @@
                     </p>
                 </div>
 
-                <!-- Card Status -->
+                <!-- KPI: Situação -->
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
                     <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Situação do Candidato</p>
                     <div id="status-box" class="inline-flex px-4 py-2 bg-slate-100 text-slate-500 rounded-xl font-black text-xs uppercase tracking-tighter">
@@ -67,7 +68,7 @@
                     </p>
                 </div>
 
-                <!-- NOVO: Card de Alocação (Vaga) - Fica oculto até haver vinculação -->
+                <!-- KPI: Unidade de Colocação (Oculto inicialmente) -->
                 <div id="card-vaga" class="bg-white p-8 rounded-3xl border border-indigo-200 shadow-sm hidden animate-in fade-in duration-700">
                     <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">Unidade de Colocação</p>
                     <div class="flex items-center gap-3 mb-4">
@@ -81,8 +82,9 @@
                 </div>
             </div>
 
+            <!-- Conteúdo Inferior: Espelho e Recursos -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- ESPELHO DA PROVA -->
+                <!-- Seção Esquerda: Espelho da Prova -->
                 <div class="col-span-12 lg:col-span-8">
                     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center font-black">
@@ -94,20 +96,19 @@
                                 <thead class="text-[9px] font-black text-slate-400 uppercase bg-slate-50/50">
                                     <tr>
                                         <th class="px-6 py-4">Questão Analisada</th>
-                                        <th class="px-6 py-4 text-center">Sua Resp.</th>
                                         <th class="px-6 py-4 text-center">Gabarito</th>
                                         <th class="px-6 py-4 text-center">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-[11px]" id="examMirrorBody">
-                                    <tr><td colspan="4" class="p-10 text-center text-slate-400 italic">O espelho estará disponível após a conclusão do exame.</td></tr>
+                                    <tr><td colspan="3" class="p-10 text-center text-slate-400 italic">O espelho estará disponível após a conclusão do exame.</td></tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- RECURSOS -->
+                <!-- Seção Direita: Solicitar Recurso -->
                 <div class="col-span-12 lg:col-span-4 space-y-6">
                     <div class="bg-[#0F172A] text-white rounded-3xl p-8 shadow-2xl border border-slate-800">
                         <h3 class="text-lg font-black mb-4 flex items-center gap-2">
@@ -127,11 +128,11 @@
                             </button>
                         </form>
 
-                        <!-- LISTA DE MEUS RECURSOS (ESTADO) -->
+                        <!-- Histórico de Reclamações -->
                         <div class="mt-8 border-t border-slate-800 pt-6">
                             <h4 class="text-[10px] font-black uppercase text-indigo-400 mb-4 tracking-widest">Estado das Reclamações</h4>
                             <div id="recursos-status-container" class="space-y-3">
-                                <p class="text-[9px] text-slate-500 italic uppercase">Nenhum recurso submetido.</p>
+                                <!-- Preenchido dinamicamente -->
                             </div>
                         </div>
                     </div>
@@ -155,11 +156,13 @@
     // 1. MONITOR DE ESTADO DE LOGIN
     onAuthStateChanged(auth, async (user) => {
         if (user) {
+            // Prioriza o ID da URL se existir, senão usa o do login
             if (!candidateId) {
                 candidateId = user.uid;
             }
 
             try {
+                // Busca perfil de usuário
                 const userSnap = await getDoc(doc(db, "users", candidateId));
                 const userRole = userSnap.exists() ? userSnap.data().role : 'candidate';
                 const userName = userSnap.exists() ? userSnap.data().name : (user.displayName || user.email.split('@')[0]);
@@ -173,9 +176,9 @@
             }
         } else {
             if (!candidateId) {
-                alert("Sessão expirada. Por favor, faça login.");
                 window.location.href = 'login.html';
             } else {
+                // Se houver ID mas não usuário (acesso público via link), tenta carregar
                 initPortalData();
                 carregarMeusRecursos();
             }
@@ -186,15 +189,17 @@
         try {
             const cSnap = await getDoc(doc(db, "candidates", candidateId));
             if (!cSnap.exists()) {
-                alert("Candidato não encontrado.");
+                alert("Candidato não encontrado no sistema.");
                 return;
             }
             const data = cSnap.data();
             
+            // Define o nome para uso no formulário de recursos
             currentCandidateName = data.nome;
 
             document.getElementById('welcomeUser').innerText = `Bem-vindo, ${data.nome.split(' ')[0]}`;
             
+            // Lógica de Média e Gráfico de Progresso
             const notaFinal = Number(data.mediaFinal) || 0;
             const mediaTxt = document.getElementById('media-value');
             
@@ -204,6 +209,7 @@
                 document.getElementById('circle-progress').style.strokeDashoffset = offset;
             }
 
+            // Busca Posição no Ranking (Se já fez prova)
             if (notaFinal > 0) {
                 const pos = await getRankingPosition(notaFinal);
                 document.getElementById('ranking-pos').innerText = `${pos}º`;
@@ -214,18 +220,14 @@
             const sBox = document.getElementById('status-box');
             const sDesc = document.getElementById('status-desc');
 
-            // --- LÓGICA DE ALOCAÇÃO (VAGA) ---
+            // --- Lógica de Alocação (Vacancy) ---
             if (data.vacancy) {
                 const cardVaga = document.getElementById('card-vaga');
-                const localTxt = document.getElementById('vaga-local');
-                const codTxt = document.getElementById('vaga-codigo');
-
                 if (cardVaga) {
                     cardVaga.classList.remove('hidden');
-                    localTxt.innerText = `${data.vacancy.distrito} / ${data.vacancy.provincia}`;
-                    codTxt.innerText = data.vacancy.codigo;
+                    document.getElementById('vaga-local').innerText = `${data.vacancy.distrito} / ${data.vacancy.provincia}`;
+                    document.getElementById('vaga-codigo').innerText = data.vacancy.codigo;
                     
-                    // Se estiver alocado, atualiza o status visual
                     if (data.status === "APURADO") {
                         sBox.innerText = "ALOCADO / EFETIVO";
                         sBox.className = "inline-flex px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-indigo-200";
@@ -233,19 +235,22 @@
                 }
             }
 
+            // --- Lógica de Exame ---
             if (data.noteExam !== null && data.noteExam !== undefined && data.noteExam !== 0) {
                 if (data.status === "APURADO") {
-                    // Só aplica se não foi substituído pela lógica de alocação acima
                     if (!data.vacancy) {
                         sBox.className = "inline-flex px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-emerald-200";
                         sBox.innerText = "Apurado / Elegível";
                     }
-                    sDesc.innerText = "Seus dados foram validados e você está dentro da pauta de convocação.";
+                    sDesc.innerText = "Seus dados foram validados e você está dentro da pauta oficial.";
                 } else {
                     sBox.className = "inline-flex px-4 py-2 bg-red-100 text-red-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-red-200";
                     sBox.innerText = "NÃO APURADO";
-                    sDesc.innerText = "Infelizmente sua pontuação foi insuficiente para o apuramento automático.";
+                    sDesc.innerText = "Pontuação insuficiente para o apuramento automático neste concurso.";
                 }
+                
+                // Carrega Espelho da Prova se já foi realizada
+                carregarEspelhoProva(data);
             } else {
                 sBox.className = "inline-flex px-4 py-2 bg-amber-100 text-amber-700 rounded-xl font-black text-xs uppercase tracking-tighter border border-amber-200";
                 sBox.innerText = "AGUARDANDO PROVA";
@@ -258,54 +263,27 @@
                 `;
             }
 
-            if (data.noteExam) {
-                const qSnap = await getDocs(collection(db, "questions"));
-                const mirrorBody = document.getElementById('examMirrorBody');
-                const selectRecurso = document.getElementById('recursoQst');
-                
-                mirrorBody.innerHTML = qSnap.docs.map((qDoc, index) => {
-                    const q = qDoc.data();
-                    if (![...selectRecurso.options].some(opt => opt.value === qDoc.id)) {
-                        selectRecurso.innerHTML += `<option value="${qDoc.id}">Questão ${index+1}</option>`;
-                    }
-                    
-                    return `
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4">
-                                <p class="font-bold text-slate-800">${q.enunciado.substring(0,60)}...</p>
-                                <p class="text-[8px] font-black text-slate-400 uppercase">Ref: ${qDoc.id.substring(0,8)}</p>
-                            </td>
-                            <td class="text-center font-black text-slate-400">---</td>
-                            <td class="text-center font-black text-indigo-600">${q.correta}</td>
-                            <td class="text-center"><span class="material-symbols-outlined text-slate-200">help</span></td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-
+            // Gerador de PDF
             document.getElementById('btnDownloadPDF').onclick = async () => {
                 const btn = document.getElementById('btnDownloadPDF');
                 const originalHTML = btn.innerHTML;
-                
                 try {
                     btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> GERANDO...';
                     btn.disabled = true;
 
                     const reportData = {
                         id: candidateId,
-                        nome: data.nome || "Candidato",
-                        categoria: data.categoria || "Docente",
+                        nome: data.nome,
+                        categoria: data.categoria,
                         mediaCertificado: Number(data.mediaCertificado || 0).toFixed(2),
                         noteExam: Number(data.noteExam || 0).toFixed(2),
                         mediaFinal: Number(data.mediaFinal || 0).toFixed(2),
-                        status: data.status || "PENDENTE"
+                        status: data.status
                     };
 
                     await generatePDF("Extrato Oficial de Desempenho", reportData);
-                    
                 } catch (err) {
-                    console.error("Erro ao gerar extrato:", err);
-                    alert("Erro técnico ao gerar o documento PDF.");
+                    alert("Erro ao gerar PDF.");
                 } finally {
                     btn.innerHTML = originalHTML;
                     btn.disabled = false;
@@ -313,13 +291,60 @@
             };
 
         } catch (error) {
-            console.error("Erro ao carregar portal:", error);
+            console.error("Erro ao carregar dados do portal:", error);
         }
     }
 
+// Substitua apenas esta função dentro do portal.html
+async function carregarEspelhoProva(candidateData) {
+    const mirrorBody = document.getElementById('examMirrorBody');
+    const selectRecurso = document.getElementById('recursoQst');
+    
+    try {
+        const qSnap = await getDocs(query(collection(db, "questions"), 
+            where("disciplina", "==", candidateData.disciplinaRealizada),
+            where("nivel", "==", candidateData.nivelRealizado)
+        ));
+
+        if (qSnap.empty) return;
+
+        mirrorBody.innerHTML = qSnap.docs.map((qDoc, index) => {
+            const q = qDoc.data();
+            // Pega a resposta que o candidato deu (salva no campo 'answers' do documento dele)
+            const respCandidato = (candidateData.answers && candidateData.answers[qDoc.id]) || "N/A";
+            const gabarito = q.correta;
+            const isCorreto = respCandidato === gabarito;
+            
+            // Popula select de recursos
+            const opt = document.createElement('option');
+            opt.value = qDoc.id; opt.textContent = `Questão ${index + 1}`;
+            selectRecurso.appendChild(opt);
+            
+            return `
+                <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+                    <td class="px-6 py-4">
+                        <p class="font-bold text-slate-800 text-[11px] leading-tight">${q.enunciado.substring(0,80)}...</p>
+                        <p class="text-[8px] font-black text-slate-400 uppercase mt-1">REF: ${qDoc.id.substring(0,8)}</p>
+                    </td>
+                    <td class="text-center font-black ${isCorreto ? 'text-emerald-600' : 'text-red-500'} bg-slate-50">
+                        ${respCandidato}
+                    </td>
+                    <td class="text-center font-black text-indigo-600">
+                        ${gabarito}
+                    </td>
+                    <td class="text-center">
+                        ${isCorreto 
+                            ? '<span class="material-symbols-outlined text-emerald-500 text-sm">check_circle</span>' 
+                            : '<span class="material-symbols-outlined text-red-400 text-sm">cancel</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (e) { console.error("Erro ao carregar espelho:", e); }
+}
+
     function carregarMeusRecursos() {
         const q = query(collection(db, "recursos"), where("candidateId", "==", candidateId));
-        
         onSnapshot(q, (snap) => {
             const container = document.getElementById('recursos-status-container');
             if (snap.empty) {
@@ -334,7 +359,7 @@
                 
                 return `
                     <div class="p-3 bg-slate-800/40 rounded-xl border border-slate-700/50">
-                        <p class="text-[9px] font-black uppercase text-indigo-400">Ref: Questão #${r.questaoId.substring(0,8)}</p>
+                        <p class="text-[9px] font-black uppercase text-indigo-400">Ref: #${r.questaoId.substring(0,8)}</p>
                         <p class="text-[10px] font-bold ${statusColor} mt-1">${veredito}</p>
                     </div>
                 `;
@@ -356,10 +381,9 @@
 
         try {
             await submitRecurso(candidateId, currentCandidateName, recursoData);
-            alert("Recurso enviado com sucesso! O administrador foi notificado.");
+            alert("Recurso submetido! Você será notificado por este painel.");
             e.target.reset();
         } catch (err) {
-            console.error(err);
             alert("Erro ao enviar recurso.");
         } finally {
             btn.innerText = originalText;

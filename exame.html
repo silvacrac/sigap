@@ -2,141 +2,219 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGAP - Ambiente de Exame</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIGAP - Ambiente de Exame Seguro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
     <style>
-        body { user-select: none; -webkit-user-select: none; background-color: #0F172A; color: white; }
+        body { user-select: none; -webkit-user-select: none; background-color: #0F172A; color: white; font-family: 'Inter', sans-serif; }
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .qst-active { border-color: #6366F1 !important; color: #818CF8 !important; box-shadow: 0 0 15px rgba(99, 102, 241, 0.3); }
+        
+        /* Ajuste Mobile para botões e scroll */
+        main { padding-bottom: 100px; }
+        @media (max-width: 768px) {
+            .sidebar-hide { display: none; }
+        }
     </style>
 </head>
-<body class="overflow-hidden h-screen">
+<body class="overflow-x-hidden h-screen flex flex-col">
 
-    <header class="h-16 border-b border-slate-800 flex justify-between items-center px-8 bg-slate-900 shadow-2xl">
-        <div class="flex items-center gap-4">
-            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-black">?</div>
-            <div>
-                <p class="text-[9px] font-bold text-slate-400 uppercase">Candidato em Exame</p>
-                <p id="cand-name" class="text-xs font-bold text-white">Carregando...</p>
+    <!-- FASE 1: SELECÇÃO E VALIDAÇÃO (Overlay Inicial) -->
+    <div id="setup-screen" class="fixed inset-0 z-[200] bg-[#0F172A] flex items-center justify-center p-4">
+        <div class="max-w-md w-full glass-panel p-8 rounded-3xl shadow-2xl text-center space-y-6 animate-in zoom-in duration-300">
+            <div class="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-4xl">verified_user</span>
             </div>
-        </div>
-        <div class="bg-slate-800 px-6 py-2 rounded-lg border border-slate-700">
-            <span id="timer" class="text-2xl font-black text-indigo-400">00:00</span>
-        </div>
-        <div class="flex items-center gap-2 text-emerald-400 text-[10px] font-bold">
-            <span class="material-symbols-outlined text-sm">shield</span> SEGURANÇA ATIVA
-        </div>
-    </header>
-
-    <main class="flex h-[calc(100vh-130px)]">
-        <aside class="w-64 border-r border-slate-800 p-6 overflow-y-auto hidden lg:block bg-slate-900/50">
-            <p class="text-[9px] font-black text-slate-400 uppercase mb-4">Mapa de Questões</p>
-            <div id="qst-map" class="grid grid-cols-4 gap-2"></div>
-        </aside>
-
-        <section class="flex-1 p-8 lg:p-20 overflow-y-auto bg-[#0F172A]">
-            <div id="qst-container" class="max-w-3xl mx-auto space-y-10">
-                <p class="text-center text-slate-500">Iniciando ambiente seguro...</p>
+            <h2 class="text-2xl font-black tracking-tighter uppercase">Configuração do Exame</h2>
+            <p class="text-slate-400 text-xs uppercase font-bold tracking-widest">Selecione sua categoria para carregar os itens</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-[10px] font-black text-indigo-400 uppercase mb-2">Especialidade / Disciplina:</label>
+                    <select id="select-disciplina" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-sm outline-none focus:border-indigo-500 transition-all">
+                        <option value="">A carregar disciplinas...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-indigo-400 uppercase mb-2">Nível Técnico (Ex: N1, N2...):</label>
+                    <select id="select-nivel" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-sm outline-none focus:border-indigo-500 transition-all">
+                        <option value="">A carregar níveis do sistema...</option>
+                    </select>
+                </div>
             </div>
-        </section>
-    </main>
 
-    <footer class="fixed bottom-0 w-full h-16 border-t border-slate-800 flex justify-between items-center px-8 bg-slate-900">
-        <button id="btnPrev" class="text-slate-400 font-bold text-[10px] uppercase flex items-center gap-2 hover:text-white transition-all">
-            <span class="material-symbols-outlined">arrow_back</span> ANTERIOR
-        </button>
-        <button id="btnFinish" class="bg-red-600 text-white px-10 py-2 rounded-lg font-black text-[10px] uppercase shadow-lg hover:bg-red-700 transition-all">
-            Finalizar Prova
-        </button>
-        <button id="btnNext" class="text-slate-400 font-bold text-[10px] uppercase flex items-center gap-2 hover:text-white transition-all">
-            PRÓXIMA <span class="material-symbols-outlined">arrow_forward</span>
-        </button>
-    </footer>
+            <button id="btnStartExame" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-indigo-500/20 uppercase text-xs tracking-widest active:scale-95">
+                Validar e Iniciar Prova
+            </button>
+            <p id="setup-error" class="text-red-400 text-[10px] font-bold hidden uppercase border border-red-900/50 p-3 rounded-lg bg-red-950/20">
+                Acesso negado: O Nível selecionado é incompatível com sua Categoria de inscrição.
+            </p>
+        </div>
+    </div>
+
+    <!-- FASE 2: AMBIENTE DE PROVA -->
+    <div id="exam-environment" class="hidden h-full flex flex-col">
+        <header class="h-16 border-b border-slate-800 flex justify-between items-center px-4 md:px-8 bg-slate-900 shadow-2xl shrink-0">
+            <div class="flex items-center gap-4">
+                <div id="cand-initial" class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-black">?</div>
+                <div class="hidden sm:block">
+                    <p class="text-[9px] font-bold text-slate-400 uppercase">Candidato em Exame Individual</p>
+                    <p id="cand-name" class="text-xs font-bold text-white">---</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 px-6 py-2 rounded-lg border border-slate-700 flex flex-col items-center">
+                <span id="timer" class="text-xl md:text-2xl font-black text-indigo-400">00:00</span>
+            </div>
+            <div id="exam-label" class="text-right">
+                <p class="text-[9px] font-bold text-slate-500 uppercase hidden md:block">Segurança Ativa</p>
+                <p id="current-exam-info" class="text-[10px] font-black text-emerald-400 uppercase tracking-widest">---</p>
+            </div>
+        </header>
+
+        <main class="flex-1 flex overflow-hidden">
+            <aside class="w-64 border-r border-slate-800 p-6 overflow-y-auto sidebar-hide bg-slate-900/50">
+                <p class="text-[9px] font-black text-slate-400 uppercase mb-4 tracking-widest">Mapa Único de Questões</p>
+                <div id="qst-map" class="grid grid-cols-4 gap-2"></div>
+                <div class="mt-8 p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
+                    <p class="text-[8px] font-bold text-indigo-400 uppercase leading-relaxed">Itens embaralhados individualmente para integridade do certame.</p>
+                </div>
+            </aside>
+
+            <section class="flex-1 p-6 md:p-20 overflow-y-auto bg-[#0F172A]">
+                <div id="qst-container" class="max-w-3xl mx-auto space-y-10">
+                    <!-- Conteúdo Injetado -->
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER: Fixo para Mobile -->
+        <footer class="fixed bottom-0 w-full h-20 border-t border-slate-800 flex justify-between items-center px-4 md:px-8 bg-slate-900 z-[150]">
+            <button id="btnPrev" class="text-slate-400 font-bold text-[10px] uppercase flex items-center gap-2 hover:text-white transition-all">
+                <span class="material-symbols-outlined">arrow_back</span> Anterior
+            </button>
+            <button id="btnFinish" class="bg-red-600 text-white px-8 md:px-12 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg hover:bg-red-700 transition-all active:scale-95">
+                Submeter Prova
+            </button>
+            <button id="btnNext" class="text-slate-400 font-bold text-[10px] uppercase flex items-center gap-2 hover:text-white transition-all">
+                Próxima <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+        </footer>
+    </div>
+
+    <div id="loading-overlay" class="hidden fixed inset-0 z-[999] bg-slate-950/95 flex items-center justify-center p-10 text-center">
+        <div class='space-y-6'>
+            <div class='w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin'></div>
+            <p class='font-black text-lg uppercase animate-pulse text-white'>A SINCRONIZAR CLASSIFICAÇÃO COM O SERVIDOR SIGAP...</p>
+            <p class='text-slate-500 text-xs'>Não feche esta janela.</p>
+        </div>
+    </div>
 
     <script type="module">
-        import { fetchQuestionsForExam, submitExam } from './js/database.js';
         import { db } from './js/firebase-config.js';
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { doc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { fetchQuestionsForExam, submitExam } from './js/database.js';
 
         const urlParams = new URLSearchParams(window.location.search);
         const candidateId = urlParams.get('id');
-
-        if(!candidateId) {
-            alert("ID do candidato não encontrado na URL. Use: exame.html?id=SEU_ID");
-            window.location.href = "candidatos.html";
-        }
 
         let questions = [];
         let currentIndex = 0;
         let answers = {};
         let timeLeft = 0;
+        let candidateData = null;
 
-       async function init() {
-            const statusLabel = document.getElementById('qst-container');
-            
+        async function initSetup() {
+            if(!candidateId) { window.location.href = "login.html"; return; }
             try {
-                console.log("Iniciando carregamento para o ID:", candidateId);
+                const cSnap = await getDoc(doc(db, "candidates", candidateId));
+                if(!cSnap.exists()) return;
+                candidateData = cSnap.data();
+                document.getElementById('cand-name').innerText = candidateData.nome;
+                document.getElementById('cand-initial').innerText = candidateData.nome.charAt(0);
 
-                // 1. Carregar Dados do Candidato
-                const cRef = doc(db, "candidates", candidateId);
-                const cSnap = await getDoc(cRef);
+                // --- CARREGAR DISCIPLINAS REAIS ---
+                onSnapshot(collection(db, "disciplines"), (snap) => {
+                    const select = document.getElementById('select-disciplina');
+                    select.innerHTML = '<option value="">DISCIPLINA</option>' + 
+                        snap.docs.map(d => `<option value="${d.data().name}">${d.data().name.toUpperCase()}</option>`).join('');
+                });
 
-                if (!cSnap.exists()) {
-                    statusLabel.innerHTML = "<p class='text-red-500'>Erro: Candidato não encontrado no banco de dados.</p>";
+                // --- CARREGAR NÍVEIS REAIS (DINÂMICO) ---
+                // Nota: Usando a coleção 'categorias_profissionais' que criamos no config.html
+                onSnapshot(collection(db, "categorias_profissionais"), (snap) => {
+                    const selectNivel = document.getElementById('select-nivel');
+                    selectNivel.innerHTML = '<option value="">NÍVEL TÉCNICO</option>';
+                    
+                    // Extrai os níveis (ex: N1, N2) dos nomes das categorias cadastradas
+                    // Ou lista as categorias completas conforme o seu registro
+                    snap.forEach(doc => {
+                        const cat = doc.data().nome;
+                        selectNivel.innerHTML += `<option value="${cat}">${cat}</option>`;
+                    });
+                });
+
+            } catch (e) { console.error(e); }
+        }
+
+        document.getElementById('btnStartExame').onclick = async () => {
+            const disc = document.getElementById('select-disciplina').value;
+            const nivel = document.getElementById('select-nivel').value;
+            const errorEl = document.getElementById('setup-error');
+            const btn = document.getElementById('btnStartExame');
+
+            if(!disc || !nivel) { alert("Escolha Disciplina e Nível."); return; }
+
+            // Verificação de Categoria (A categoria escolhida deve bater com a do candidato)
+            if (!candidateData.categoria.toUpperCase().includes(nivel.toUpperCase())) {
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                btn.innerText = "A PREPARAR ITENS...";
+                btn.disabled = true;
+
+                // Busca embaralhada do database.js
+                questions = await fetchQuestionsForExam(disc, nivel);
+                
+                if(questions.length === 0) {
+                    alert("Atenção: Não existem questões para este segmento.");
+                    btn.disabled = false; btn.innerText = "Tentar Novamente";
                     return;
                 }
 
-                const candData = cSnap.data();
-                document.getElementById('cand-name').innerText = candData.nome;
-                // Atualiza a letra no círculo azul
-                document.querySelector('header .w-10').innerText = candData.nome.charAt(0);
-
-                // 2. Carregar Questões (Item 11 do PDF)
-                questions = await fetchQuestionsForExam();
-                console.log("Questões carregadas:", questions.length);
-
-                if (questions.length === 0) {
-                    statusLabel.innerHTML = "<p class='text-amber-500'>Atenção: Nenhuma questão encontrada no banco de dados. Crie questões no Studio primeiro.</p>";
-                    return;
-                }
-
-                // 3. Configurar Tempo (Evita erro se o campo tempo for nulo)
+                document.getElementById('setup-screen').classList.add('hidden');
+                document.getElementById('exam-environment').classList.remove('hidden');
+                document.getElementById('current-exam-info').innerText = `${disc} | ${nivel}`;
+                
                 timeLeft = questions.reduce((acc, q) => acc + (parseInt(q.tempo) || 60), 0);
                 
-                // 4. Renderizar Tela
                 renderQuestion();
                 renderMap();
                 startTimer();
-
-            } catch (error) {
-                console.error("Erro Crítico no Exame:", error);
-                statusLabel.innerHTML = `
-                    <div class="text-center space-y-4">
-                        <p class="text-red-400 font-bold">Falha ao iniciar ambiente seguro.</p>
-                        <p class="text-xs text-slate-500">Motivo: ${error.message}</p>
-                        <button onclick="location.reload()" class="bg-slate-800 px-4 py-2 rounded-lg text-xs">Tentar Novamente</button>
-                    </div>
-                `;
+            } catch (e) {
+                alert("Erro ao iniciar.");
+                btn.disabled = false;
             }
-        }
+        };
 
         function renderQuestion() {
             const q = questions[currentIndex];
             const container = document.getElementById('qst-container');
-            
             container.innerHTML = `
-                <div>
-                    <span class="text-indigo-400 font-black text-[10px] uppercase tracking-widest">Questão ${currentIndex + 1} de ${questions.length}</span>
-                    <h2 class="text-2xl font-bold mt-4 leading-relaxed">${q.enunciado}</h2>
+                <div class="animate-in fade-in slide-in-from-right-4 duration-500">
+                    <span class="text-indigo-400 font-black text-[10px] uppercase tracking-[0.3em]">Questão ${currentIndex + 1} de ${questions.length}</span>
+                    <h2 class="text-xl md:text-2xl font-bold mt-4 leading-relaxed">${q.enunciado}</h2>
                 </div>
-                <div class="space-y-4">
+                <div class="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
                     ${q.opcoes.map((opt, i) => {
                         const letter = String.fromCharCode(65 + i);
                         const isSelected = answers[q.id] === letter;
                         return `
                             <label class="flex items-center gap-4 p-5 rounded-xl border transition-all cursor-pointer 
-                                ${isSelected ? 'bg-indigo-900/40 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                                ${isSelected ? 'bg-indigo-900/40 border-indigo-500 ring-2 ring-indigo-500/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
                                 <input type="radio" name="answer" value="${letter}" ${isSelected ? 'checked' : ''} 
                                     onchange="window.saveAnswer('${q.id}', '${letter}')" class="hidden">
                                 <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black ${isSelected ? 'bg-indigo-600' : 'bg-slate-700'}">${letter}</span>
@@ -148,49 +226,75 @@
             `;
         }
 
-        window.saveAnswer = (id, letter) => {
-            answers[id] = letter;
-            renderQuestion();
-            renderMap();
-        };
+        window.saveAnswer = (id, letter) => { answers[id] = letter; renderQuestion(); renderMap(); };
 
         function renderMap() {
             const map = document.getElementById('qst-map');
+            if(!map) return;
             map.innerHTML = questions.map((q, i) => `
-                <div class="h-8 rounded flex items-center justify-center text-[10px] font-bold cursor-pointer border 
-                    ${currentIndex === i ? 'border-indigo-500 text-indigo-400' : (answers[q.id] ? 'bg-indigo-600 border-indigo-600' : 'border-slate-700 text-slate-500')}"
+                <div class="h-8 rounded flex items-center justify-center text-[10px] font-bold cursor-pointer border transition-all
+                    ${currentIndex === i ? 'qst-active' : (answers[q.id] ? 'bg-indigo-600 border-indigo-600' : 'border-slate-700 text-slate-500')}"
                     onclick="window.goTo(${i})">${i + 1}</div>
             `).join('');
         }
 
         window.goTo = (i) => { currentIndex = i; renderQuestion(); renderMap(); };
+
         document.getElementById('btnNext').onclick = () => { if(currentIndex < questions.length - 1) window.goTo(currentIndex + 1); };
         document.getElementById('btnPrev').onclick = () => { if(currentIndex > 0) window.goTo(currentIndex - 1); };
 
         function startTimer() {
             const timerEl = document.getElementById('timer');
-            const interval = setInterval(() => {
+            const interval = setInterval(async () => {
                 const m = Math.floor(timeLeft / 60);
                 const s = timeLeft % 60;
                 timerEl.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-                if(timeLeft <= 0) { clearInterval(interval); finish(); }
+                
+                if(timeLeft <= 0) { 
+                    clearInterval(interval); 
+                    alert("Tempo esgotado!");
+                    await finish(true); 
+                }
                 timeLeft--;
             }, 1000);
         }
 
-        async function finish() {
-            if(!confirm("Deseja finalizar a prova e submeter as respostas?")) return;
-            document.body.innerHTML = "<div class='h-screen flex items-center justify-center font-black text-2xl animate-pulse'>PROCESSANDO NOTA...</div>";
-            const finalGrade = await submitExam(candidateId, answers);
-            alert(`Prova concluída! Sua média final é: ${finalGrade}`);
-            window.location.href = "portal.html";
+     async function finish(force = false) {
+            if(!force && !confirm("Deseja finalizar o exame e submeter as respostas?")) return;
+
+            const disc = document.getElementById('select-disciplina').value;
+            const nivel = document.getElementById('select-nivel').value;
+
+            // Exibe a tela de carregamento sem destruir o DOM da página
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
+            try {
+                // Chama a função do database.js
+                const notaFinal = await submitExam(candidateId, answers, disc, nivel);
+                
+                // Se chegou aqui, deu certo
+                alert("Exame submetido! Média Final: " + notaFinal);
+                window.location.href = `portal.html?id=${candidateId}`;
+                
+            } catch (e) {
+                // SE DER ERRO, ELE NÃO FICA MAIS TRAVADO NA TELA PRETA
+                console.error("Falha na submissão:", e);
+                alert("FALHA AO ENVIAR: " + e.message + "\n\nO sistema vai tentar recarregar. Verifique sua internet.");
+                window.location.reload(); // Recarrega para o candidato não perder a prova (respostas ficam no estado local)
+            }
         }
 
-        document.getElementById('btnFinish').onclick = finish;
+        document.getElementById('btnFinish').onclick = () => finish(false);
 
-        // Anti-Fraude
+        // Bloqueios de Segurança
+        window.onbeforeunload = () => "Sua prova será perdida!";
         document.addEventListener('contextmenu', e => e.preventDefault());
-        init();
+        document.addEventListener('keydown', e => {
+            if((e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'u' || e.key === 'r')) || e.key === 'F12') e.preventDefault();
+        });
+
+        initSetup();
     </script>
 </body>
 </html>
