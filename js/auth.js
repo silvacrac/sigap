@@ -23,7 +23,7 @@ export const loginUser = async (email, password) => {
     
     // Redirecionamento baseado no Role
     if (userData.role === 'admin') {
-        window.location.href = 'index.html';
+        window.location.href = 'dashboard.html';
     } else {
         window.location.href = `portal.html?id=${user.uid}`;
     }
@@ -63,7 +63,7 @@ export const logoutUser = async () => {
     try {
         await signOut(auth);
         console.log("Sessão encerrada.");
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
     } catch (error) {
         console.error("Erro ao sair:", error);
     }
@@ -73,7 +73,7 @@ export const logoutUser = async () => {
 export const protectPage = (allowedRole) => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
-            window.location.href = 'login.html';
+            window.location.href = 'index.html';
         } else {
             const userDoc = await getDoc(doc(db, "users", user.uid));
             const role = userDoc.data()?.role;

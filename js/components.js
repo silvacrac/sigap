@@ -13,7 +13,7 @@ export const components = {
 
             if (isAdmin) {
                 return `
-                    <a href="index.html" class="${baseClass} ${pageId==='dashboard' ? activeClass : inactiveClass}">${isMobile ? '<span class="material-symbols-outlined">dashboard</span>' : ''} Dashboard</a>
+                    <a href="dashboard.html" class="${baseClass} ${pageId==='dashboard' ? activeClass : inactiveClass}">${isMobile ? '<span class="material-symbols-outlined">dashboard</span>' : ''} Dashboard</a>
                     <a href="candidatos.html" class="${baseClass} ${pageId==='candidates' ? activeClass : inactiveClass}">${isMobile ? '<span class="material-symbols-outlined">groups</span>' : ''} Candidatos</a>
                     <a href="studio.html" class="${baseClass} ${pageId==='studio' ? activeClass : inactiveClass}">${isMobile ? '<span class="material-symbols-outlined">edit_note</span>' : ''} Estúdio</a>
                     <a href="ranking.html" class="${baseClass} ${pageId==='ranking' ? activeClass : inactiveClass}">${isMobile ? '<span class="material-symbols-outlined">military_tech</span>' : ''} Resultados</a>
